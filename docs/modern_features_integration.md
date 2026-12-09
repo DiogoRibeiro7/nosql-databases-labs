@@ -769,5 +769,3 @@ db.sales.aggregate([
 ---
 
 _By integrating these modern features, you transform the basic labs into production-ready applications that leverage MongoDB's full capabilities._
-
-_Last Updated: December 2024_

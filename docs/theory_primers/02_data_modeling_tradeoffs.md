@@ -432,6 +432,5 @@ When you need to change your model:
 **Next Steps:**
 
 - [Lab 02: Data Modeling](../../labs/lab02_modeling/README.md)
-- [Theory Primer: Indexing Strategies](03_indexing_strategies.md)
-
-_Last Updated: December 2024_
+- [Lab 03: Queries & Indexes](../../labs/lab03_queries/README.md)
+- [Query Optimization guide](../QUERY_OPTIMIZATION.md)

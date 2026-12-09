@@ -116,7 +116,7 @@ labs/lab02_modeling/examples/
 ```
 
 Follow the general submission rules in
-[`instructions/submission_guide.md`](../../instructions/submission_guide.md).
+[`group-work/instructions/submission_guide.md`](../../group-work/instructions/submission_guide.md).
 
 ---
 

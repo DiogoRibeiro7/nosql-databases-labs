@@ -53,3 +53,6 @@ jobs:
 
       - name: Run markdownlint
         run: yarn docs:lint
+
+      - name: Check relative links
+        run: yarn docs:links

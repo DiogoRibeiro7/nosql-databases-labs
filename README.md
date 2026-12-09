@@ -7,10 +7,11 @@
 [![Dataset Consistency](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/dataset-consistency.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/dataset-consistency.yml)
 [![Lab Artifacts](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/lab-artifacts.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/lab-artifacts.yml)
 [![Security Scans](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/security-scans.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/security-scans.yml)
+[![Lab Scripts](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/labs.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/labs.yml)
 [![Docs Lint](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/docs-lint.yml)
 [![Release & Version Control](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/release.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/release.yml)
 [![Version Preview](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/version-preview.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/version-preview.yml)
-[![Node.js](https://img.shields.io/badge/Node.js-20.x-026e00?logo=node.js&logoColor=white)](#tooling--setup-checklist)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-026e00?logo=node.js&logoColor=white)](#tooling--setup-checklist)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](#tooling--setup-checklist)
 [![Codecov](https://codecov.io/gh/diogoribeiro7/nosql-databases-labs/branch/main/graph/badge.svg)](https://codecov.io/gh/diogoribeiro7/nosql-databases-labs)
 
@@ -42,20 +43,21 @@ The exact topics and depth may vary by edition of the course; see `syllabus.md` 
 
 ## 2. Tooling & Setup Checklist
 
-| Tool                          | Purpose                                                          |
-| ----------------------------- | ---------------------------------------------------------------- |
-| MongoDB Community Edition 6.x | Run local single instances + replica sets                        |
-| mongosh                       | Primary interface (all `solutions.js` scripts are mongosh-based) |
-| MongoDB Database Tools        | `mongoimport`, `mongorestore`, `mongodump`, etc.                 |
-| Node.js 18+ (optional)        | Some helper scripts/tests use Node                               |
-| Git + Editor                  | Manage submissions, edit scripts, take notes                     |
+| Tool                                | Purpose                                                          |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| MongoDB Community Edition 7.0 / 8.0 | Run local single instances + replica sets (CI tests both)        |
+| mongosh                             | Primary interface (all `solutions.js` scripts are mongosh-based) |
+| MongoDB Database Tools              | `mongoimport`, `mongorestore`, `mongodump`, etc.                 |
+| Node.js 20+ (optional)              | Helper scripts, Node.js versions of the labs, tests              |
+| Git + Editor                        | Manage submissions, edit scripts, take notes                     |
 
 ### First-Time Setup
 
 ```bash
 git clone https://github.com/diogoribeiro7/nosql-databases-labs.git
 cd nosql-databases-labs
-npm install        # optional, needed for lint/tests
+corepack enable    # once per machine; activates the Yarn version pinned in package.json
+yarn install       # optional, needed for the Node.js scripts, lint and tests
 ```
 
 - Copy `.env.example` files where applicable (e.g., `labs/lab_modern_features/.env.example` -> `.env`).
@@ -70,28 +72,31 @@ npm install        # optional, needed for lint/tests
 ```
 nosql-databases-labs/
 |-- README.md
-|-- instructions/
-|   |-- project_guidelines.md
-|   |-- submission_guide.md
-|-- data/
-|-- docs/
-|-- exercises/
+|-- syllabus.md
+|-- data/                 # sample datasets (JSON, NDJSON, BSON)
+|-- docs/                 # guides, theory primers, instructor guide
+|-- exercises/            # optional practice sets + solutions
+|-- group-work/           # group project folders
+|   |-- instructions/     # project_guidelines.md, submission_guide.md
 |-- labs/
 |   |-- lab01_intro/
 |   |-- lab02_modeling/
 |   |-- lab03_queries/
 |   |-- lab04_aggregation/
 |   |-- lab05_replication/
+|   |-- lab_extra/        # transactions, sharding, indexing
 |   |-- lab_modern_features/
-|   |-- mongoDb_chash_course/
-|-- scripts/
+|   |-- mongoDb_crash_course/
+|   |-- challenges/ practice_exercices/
+|-- sebenta/              # course notes and command cheatsheet (PDF)
+|-- scripts/              # setup, data and test helpers
 ```
 
 Each lab folder contains:
 
 1. `README.md`, `NOTES.md`, and exercise markdowns.
 2. Mongosh-first scripts (`import_data*.js`, `queries_mongosh.js`, `solutions.js`).
-3. Automated tests (Node or mongosh) invoked by GitHub Actions + `npm run test:labs`.
+3. Automated tests (Node or mongosh) invoked by GitHub Actions + `yarn test:labs`.
 
 ### 3.1 Visual Repository Map
 
@@ -127,7 +132,7 @@ graph TD
 
     subgraph "Automation & QA"
         scripts[scripts/ - CLI + validation helpers]
-        tests[tests/ - shared Jest harness]
+        tests[tests/ - unit tests + shared test framework]
         workflows[.github/workflows/ - CI pipelines]
     end
 
@@ -175,7 +180,7 @@ Before starting the labs, import the sample datasets into MongoDB:
 | Lab 04 - Aggregation       | `labs/lab04_aggregation/`   | Multi-stage analytics, window functions                          | `mongosh labs/lab04_aggregation/solutions.js`                                                                                    |
 | Lab 05 - Replication       | `labs/lab05_replication/`   | Replica set setup, failover drills                               | `mongosh labs/lab05_replication/replica_set_setup.js`                                                                            |
 | Modern Features Lab        | `labs/lab_modern_features/` | Change streams, time-series, Atlas/Vector Search, GridFS, Charts | `cd labs/lab_modern_features && npm install && node setup/initialize_data.js && mongosh exercises/01_change_streams/solution.js` |
-| MongoDB Crash Course       | `labs/mongoDb_chash_course/` | Seed/reset demo DB, CRUD patterns, aggregation & indexes         | `mongosh labs/mongoDb_chash_course/01setup.mongodb.js` followed by the numbered `.mongodb.js` walkthrough scripts                |
+| MongoDB Crash Course       | `labs/mongoDb_crash_course/` | Seed/reset demo DB, CRUD patterns, aggregation & indexes         | `mongosh labs/mongoDb_crash_course/01setup.mongodb.js` followed by the numbered `.mongodb.js` walkthrough scripts                |
 
 Each lab also has optional practice exercises documented in `exercises/` with corresponding solutions in `exercises/solutions/` for self-paced students.
 
@@ -188,7 +193,8 @@ Each lab includes target data sizes, latency goals, and timing budgets so you ca
 Automated test suites exist for Labs 01-05. Run them locally with:
 
 ```bash
-npm run test:labs
+yarn test:labs     # lab test suites
+yarn check:labs    # runs every mongosh and Node.js script in Labs 01-04
 ```
 
 See [`docs/testing_framework.md`](docs/testing_framework.md) for per-lab commands, advanced benchmarks, and CI integration details.
@@ -212,20 +218,21 @@ Not sure what to tackle next? Follow the recommended sequences in [`docs/self_pa
 ## 5. Available Datasets
 
 See `data/README.md` for an overview of the 30+ JSON/NDJSON/BSON datasets bundled with the repo, including sample_airbnb, sample_mflix, sample_supplies, and more.  
-Remember to run the data smoke tests (`npm run test:data`) any time you pull new changes so data integrity issues are caught early.
+Remember to run the data smoke tests (`yarn test:data`) any time you pull new changes so data integrity issues are caught early.
 
 ---
 
 ## 6. Tooling & Quality Checks
 
 ```bash
-npm install
-npm run lint
-npm run test:data
-npm run test:labs
+yarn install
+yarn lint
+yarn test:data
+yarn test:labs
+yarn check:labs
 ```
 
-`npm test` runs lint + data smoke tests. CI mirrors these steps, then spins up MongoDB to execute lab scripts. If you add/remove data files, update `scripts/data-manifest.json` so the smoke tests remain accurate.
+`yarn test` runs lint, the data smoke tests and the unit tests. CI runs the same checks, then starts MongoDB 7.0 and 8.0 and runs every lab script; a script that fails turns the *Lab Scripts* badge red. If you add/remove data files, update `scripts/data-manifest.json` so the smoke tests remain accurate.
 
 ---
 
@@ -248,7 +255,7 @@ This repository is provided under the MIT License. See [`LICENSE`](LICENSE) for 
 ## 9. Instructor & Support
 
 **Diogo Ribeiro**  
-GitHub: [@diogoribeiro7](https://github.com/diogoribeiro7)
+GitHub: [@diogoribeiro7](https://github.com/diogoribeiro7) · dfr@esmad.ipp.pt
 
 Need help?
 

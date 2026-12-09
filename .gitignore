@@ -122,3 +122,32 @@ data/*.json
 
 # Yarn (Berry)
 .yarn/install-state.gz
+
+# Instructor records written by group-work/scripts (grades and reviews stay private)
+group-work/grades.json
+group-work/grading_rubric.json
+group-work/GRADING_REPORT.md
+group-work/deadlines.json
+group-work/submissions.json
+group-work/DEADLINE_REPORT.md
+group-work/validation_report.json
+group-work/validation_report.html
+group-work/VALIDATION_SUMMARY.md
+group-work/peer_reviews.json
+group-work/review_assignments.json
+group-work/reviews/
+group-work/PEER_REVIEW_REPORT.md
+group-work/.submission_history/
+group-work/submission_metadata.json
+group-work/VERSION_HISTORY_REPORT.md
+
+# Reports written by lab test runs
+lab01_test_report.json
+labs/**/test_report.json
+labs/**/test_summary_report.json
+labs/**/integration_test_report.json
+labs/**/benchmark_results.json
+labs/**/validation_report.json
+labs/**/monitor_report.json
+setup-verification-report.json
+scripts/group_validation_report.json

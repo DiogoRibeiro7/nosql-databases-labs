@@ -251,13 +251,13 @@ Large JSON array with Crunchbase-style documents.
 
 ### Crunchbase Database
 
-> Labs: Advanced aggregation + replication demos  - Source: [crunchbase/crunchbase_database.json](crunchbase/crunchbase_database.json)
+> Labs: Advanced aggregation + replication demos  - Source: [crunchbase/crunchbase_database.bson](crunchbase/crunchbase_database.bson)
 
 Schema mirrors the --oeCompanies Dataset-- core entry above but retains the original Crunchbase document layout. Use the same indexes when loading the entire dump for benchmarking.
 
 ### Enron Email Dataset
 
-> Labs: Text processing and graph exploration  - Source: [enron/enron_messages.json](enron/enron_messages.json)
+> Labs: Text processing and graph exploration  - Source: [enron/enron_messages.bson](enron/enron_messages.bson)
 
 | Field | Type | Notes |
 | --- | --- | --- |

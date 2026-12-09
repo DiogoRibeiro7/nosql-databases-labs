@@ -216,5 +216,4 @@ Use this checklist to track your progress:
 
 ---
 
-_Last Updated: December 2024_
 _Aligned with MongoDB 7.0+_

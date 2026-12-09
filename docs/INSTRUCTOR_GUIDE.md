@@ -1,70 +1,41 @@
-# 👨‍🏫 MongoDB NoSQL Labs - Instructor Guide
+# Instructor Guide
 
-This comprehensive guide helps instructors effectively deliver the MongoDB NoSQL Labs course, manage student progress, and customize content for different contexts.
+How to run the NoSQL Databases course with this repository: preparing the
+environment, teaching each lab, grading group work and checking that the labs
+still run. Every command below exists in this repository; run `yarn help` for
+the full list.
 
-## 📋 Course Overview
+## Course structure
 
-### Course Structure
+- **5 core labs** (`labs/lab01_intro` to `labs/lab05_replication`), one per module of the [syllabus](../syllabus.md).
+- **Extra labs** (`labs/lab_extra`): transactions, sharding and indexing for faster groups.
+- **Modern features lab** (`labs/lab_modern_features`): change streams, time series, Atlas Search, GridFS.
+- **Group project** (`group-work/`): the assessed deliverable, see the [project guidelines](../group-work/instructions/project_guidelines.md).
+- **Practice sets** (`exercises/`, `labs/practice_exercices`, `labs/challenges`): optional self-study.
 
-- **5 Core Labs**: Progressive skill building from basics to advanced
-- **1 Modern Features Lab**: Cutting-edge MongoDB capabilities
-- **Extra Labs**: Advanced topics for ambitious students
-- **Group Work**: Collaborative exercises for team learning
-- **Practice Exercises**: Additional challenges for reinforcement
+## Before the semester
 
-### Time Requirements
+1. **Check the labs on a current MongoDB.** CI runs every lab script on MongoDB 7.0 and 8.0
+   (workflow *Lab Scripts*). Locally, with a server running:
 
-| Component        | Estimated Time | Flexible?         |
-| ---------------- | -------------- | ----------------- |
-| Core Labs (1-5)  | 24 hours       | No - Required     |
-| Modern Features  | 8 hours        | Yes - Optional    |
-| Extra Labs       | 6 hours        | Yes - Optional    |
-| Group Work       | 10 hours       | Yes - Recommended |
-| **Total Course** | **48 hours**   | **38 minimum**    |
+   ```bash
+   corepack enable && yarn install
+   yarn test:labs      # lab test suites (Labs 01-05; Lab 05 is skipped without a replica set)
+   yarn check:labs     # every mongosh and Node.js script in Labs 01-04 and the crash course
+   ```
 
-## 🚀 Getting Started
+2. **Choose the student environment.**
+   - *Local install* (default in the lab READMEs): MongoDB Community, mongosh and the Database Tools.
+   - *Docker*: `docker compose up -d` starts MongoDB with the sample data, see [DOCKER_SETUP.md](../DOCKER_SETUP.md).
+   - *Atlas M0*: a free cluster per student or group; Atlas Search and Vector Search in the modern features lab need it.
 
-### 1. Environment Setup
+3. **Verify one machine end to end** with `yarn verify:setup`, which checks Node.js, MongoDB and the datasets.
 
-#### Option A: Cloud-Based (MongoDB Atlas)
+4. **Prepare group work.** Students fork the repository and open a pull request with their group folder;
+   the structure is in [group-work/README.md](../group-work/README.md) and the
+   [submission guide](../group-work/instructions/submission_guide.md).
 
-```bash
-# Easiest for students - no local installation
-1. Create Atlas account for class
-2. Set up shared cluster (M0 free tier works)
-3. Create database users for each student
-4. Whitelist classroom IPs
-5. Share connection strings
-```
-
-#### Option B: Docker (Recommended)
-
-```bash
-# Consistent environment across all machines
-docker-compose up -d
-npm run verify:setup
-```
-
-#### Option C: Local Installation
-
-```bash
-# Most control but requires setup
-1. Install MongoDB Community Edition
-2. Install MongoDB Shell (mongosh)
-3. Run setup verification: npm run verify:setup
-```
-
-### 2. Pre-Course Checklist
-
-- [ ] Test all lab exercises yourself
-- [ ] Verify data files are accessible
-- [ ] Set up grading infrastructure
-- [ ] Create communication channels (Slack/Discord)
-- [ ] Prepare supplementary materials
-- [ ] Configure group folders
-- [ ] Test submission system
-
-## 📚 Teaching Each Lab
+## Teaching each lab
 
 ### Lab 01: Introduction (4 hours)
 
@@ -169,58 +140,26 @@ npm run verify:setup
 - Understanding of consistency levels (30%)
 - Failover handling (30%)
 
-## 🎯 Grading & Assessment
+## Grading
 
-### Automated Grading Setup
-
-1. **Configure Auto-Grader:**
+### Group submissions
 
 ```bash
-cd group-work/scripts
-node auto_grader.js --setup
+yarn grade:all                  # grade every group folder
+yarn grade:group group_01       # grade one group
+yarn grade:report               # write the grade report
+yarn monitor:progress           # progress overview across groups
+node scripts/validate_groups.js # structural checks (README, queries, data)
 ```
 
-2. **Grading Weights (Customizable):**
+Deadlines, peer review and submission history have their own scripts in
+`group-work/scripts/` (`deadline_tracker.js`, `peer_review_system.js`,
+`submission_versioning.js`); run any of them with `--help`.
 
-```javascript
-// group-work/scripts/grading_config.json
-{
-  "weights": {
-    "labs": {
-      "lab01": 15,
-      "lab02": 20,
-      "lab03": 20,
-      "lab04": 25,
-      "lab05": 20
-    },
-    "components": {
-      "correctness": 40,
-      "performance": 20,
-      "code_quality": 20,
-      "documentation": 20
-    }
-  },
-  "late_penalty": 5,  // percent per day
-  "max_late_days": 7
-}
-```
+CI also seeds each group's database and runs its first query scripts
+(job *Group MongoDB Tests* in the CI workflow), so a broken submission shows up on its pull request.
 
-3. **Run Grading:**
-
-```bash
-# Grade all submissions
-npm run grade:all
-
-# Grade specific group
-npm run grade:group group_01
-
-# Generate grade report
-npm run grade:report
-```
-
-### Manual Grading Rubric
-
-#### Lab Submission Rubric
+### Lab submission rubric
 
 | Criterion         | Excellent (90-100%)            | Good (70-89%)                | Needs Work (< 70%)      |
 | ----------------- | ------------------------------ | ---------------------------- | ----------------------- |
@@ -229,25 +168,9 @@ npm run grade:report
 | **Performance**   | Optimized queries/indexes      | Adequate performance         | Poor performance        |
 | **Documentation** | Comprehensive comments/README  | Basic documentation          | Little/no documentation |
 
-### Tracking Progress
+## Adjusting difficulty
 
-Use the provided tracking spreadsheet template:
-
-```bash
-cp group-work/templates/grade_tracker.xlsx grades/
-```
-
-Or use the automated tracker:
-
-```bash
-node group-work/scripts/progress_tracker.js --export
-```
-
-## 🔧 Customization Options
-
-### Adjusting Difficulty
-
-#### For Beginners:
+### For beginners
 
 - Provide starter code templates
 - Add more guided exercises
@@ -255,7 +178,7 @@ node group-work/scripts/progress_tracker.js --export
 - Allow pair programming
 - Focus on Labs 1-3
 
-#### For Advanced Students:
+### For advanced students
 
 - Remove scaffolding
 - Add performance requirements
@@ -263,126 +186,13 @@ node group-work/scripts/progress_tracker.js --export
 - Include Extra Labs
 - Add competitive elements
 
-### Industry-Specific Customization
+## Adding a lab
 
-#### For Web Developers:
+Follow [extending_lab_framework.md](extending_lab_framework.md): create the lab folder, register it in
+`labs/MANIFEST.json`, add its scripts to `scripts/check_lab_scripts.sh` and its tests to
+`scripts/run_lab_tests.js` so CI covers it.
 
-```javascript
-// Emphasize these topics:
-- User authentication schemas
-- Session management
-- Real-time features (change streams)
-- API design patterns
-```
-
-#### For Data Scientists:
-
-```javascript
-// Emphasize these topics:
-- Aggregation pipelines
-- Time-series collections
-- Statistical operations
-- Data export for analysis
-```
-
-#### For DevOps/DBAs:
-
-```javascript
-// Emphasize these topics:
-- Replication and sharding
-- Backup strategies
-- Monitoring and metrics
-- Performance tuning
-```
-
-### Adding Custom Labs
-
-1. **Create Lab Structure:**
-
-```bash
-mkdir labs/lab_custom
-cp labs/lab01_intro/README.md labs/lab_custom/
-# Edit README with custom content
-```
-
-2. **Add to Manifest:**
-
-```javascript
-// labs/MANIFEST.json
-"lab_custom": {
-  "id": "lab_custom",
-  "title": "Your Custom Lab",
-  "difficulty": "intermediate",
-  "duration_hours": 4,
-  // ... other metadata
-}
-```
-
-3. **Create Test File:**
-
-```javascript
-// tests/test_lab_custom.js
-const validateCustomLab = require("./validators/custom");
-// Add test cases
-```
-
-## 📊 Student Management
-
-### Group Formation
-
-**Random Assignment:**
-
-```bash
-node group-work/scripts/group_formation.js --random --size 4
-```
-
-**Skill-Balanced Assignment:**
-
-```bash
-node group-work/scripts/group_formation.js --balanced --survey survey_results.csv
-```
-
-### Monitoring Progress
-
-**Real-time Dashboard:**
-
-```bash
-npm run monitor:dashboard
-# Opens http://localhost:3000/instructor
-```
-
-**Weekly Progress Reports:**
-
-```bash
-node scripts/generate_progress_report.js --week 3
-```
-
-**Identify Struggling Students:**
-
-```bash
-node scripts/identify_at_risk.js --threshold 70
-```
-
-## 🛠️ Troubleshooting Common Issues
-
-### Student Environment Problems
-
-| Issue                        | Solution                                  |
-| ---------------------------- | ----------------------------------------- |
-| Cannot connect to MongoDB    | Check firewall, verify connection string  |
-| Import fails                 | Check file path, ensure JSON format       |
-| Tests timeout                | Increase timeout in .env                  |
-| Replica set won't initialize | Check port availability, network settings |
-
-### Grading System Issues
-
-| Issue                   | Solution                                      |
-| ----------------------- | --------------------------------------------- |
-| Auto-grader crashes     | Check Node.js version, reinstall dependencies |
-| Grades not updating     | Clear cache: `npm run grade:clear-cache`      |
-| Submission not detected | Verify folder structure, check permissions    |
-
-## 📈 Best Practices
+## Teaching practices
 
 ### Effective Teaching Strategies
 
@@ -408,106 +218,15 @@ node scripts/identify_at_risk.js --threshold 70
 - **Real Projects**: Connect to actual applications
 - **Industry Speakers**: Invite MongoDB experts
 
-## 📝 Administrative Tasks
+## Resources
 
-### Beginning of Course
-
-```bash
-# 1. Setup environment
-npm install
-npm run verify:setup
-
-# 2. Create student accounts
-node scripts/create_student_accounts.js students.csv
-
-# 3. Initialize group folders
-npm run standardize:groups
-
-# 4. Send welcome email with setup instructions
-node scripts/send_welcome_email.js
-```
-
-### During Course
-
-```bash
-# Weekly tasks
-npm run grade:weekly
-npm run progress:report
-npm run identify:issues
-
-# After each lab
-npm run validate:lab01  # (lab02, lab03, etc.)
-npm run generate:feedback
-```
-
-### End of Course
-
-```bash
-# Final grading
-npm run grade:final
-npm run export:grades
-
-# Generate certificates
-node scripts/generate_certificates.js
-
-# Archive submissions
-npm run archive:semester
-```
-
-## 🔗 Additional Resources
-
-### For Instructors
-
-- [MongoDB University Educator Program](https://university.mongodb.com/educators)
-- [Teaching Materials Repository](./teaching_materials/)
-- [Slide Templates](./slides/)
-- [Video Tutorials](./videos/)
-
-### For Students
-
-- [MongoDB Documentation](https://docs.mongodb.com/)
-- [MongoDB Manual](https://docs.mongodb.com/manual/)
-- [MongoDB University](https://university.mongodb.com/)
+- [MongoDB Manual](https://www.mongodb.com/docs/manual/)
+- [MongoDB University](https://learn.mongodb.com/)
+- [MongoDB for Academia](https://www.mongodb.com/academia)
 - [Community Forums](https://www.mongodb.com/community/forums/)
 
-## 📞 Support
+## Support
 
-### Getting Help
-
-- **Technical Issues**: Open issue on GitHub
-- **Pedagogical Questions**: instructor-support@example.edu
-- **Emergency Support**: +1-555-MONGODB (24/7 during semester)
-
-### Contributing Back
-
-We welcome contributions from instructors:
-
-- Submit new lab ideas
-- Share successful customizations
-- Report bugs and issues
-- Improve documentation
-
-## 🎓 Certification Alignment
-
-This course aligns with MongoDB certifications:
-
-| Certification       | Relevant Labs    | Additional Study                 |
-| ------------------- | ---------------- | -------------------------------- |
-| Developer Associate | Labs 1-4         | Application development patterns |
-| DBA Associate       | Labs 1, 5, Extra | Security, backup/recovery        |
-| Data Analyst        | Labs 3-4, Modern | BI Connector, Charts             |
-
----
-
-**Quick Commands Reference:**
-
-```bash
-npm run verify:setup        # Check environment
-npm run test:all           # Run all tests
-npm run grade:all          # Grade submissions
-npm run monitor:dashboard  # Open monitoring
-npm run help              # Show all commands
-```
-
-_Last Updated: December 2024_
-_Version: 2.0.0_
+- Bugs and missing instructions: [GitHub Issues](https://github.com/DiogoRibeiro7/nosql-databases-labs/issues)
+- Questions about the labs: [GitHub Discussions](https://github.com/DiogoRibeiro7/nosql-databases-labs/discussions)
+- Contact: Diogo Ribeiro, dfr@esmad.ipp.pt

@@ -34,15 +34,14 @@ Welcome to the comprehensive documentation hub for the MongoDB NoSQL Databases L
 - [**Theory Primers**](theory_primers/) - Visual guides to core concepts
   - [Document Databases](theory_primers/01_document_databases.md)
   - [Data Modeling](theory_primers/02_data_modeling_tradeoffs.md)
-  - [Indexing Strategies](theory_primers/03_indexing_strategies.md)
-  - [Aggregation Patterns](theory_primers/04_aggregation_patterns.md)
-  - [Replication Architecture](theory_primers/05_replication_architecture.md)
+- [**Course notes (sebenta, PDF)**](../sebenta/sebenta.pdf) - Full course text
+- [**Query Optimization**](QUERY_OPTIMIZATION.md) - Indexes, explain plans, query shapes
 
 ### Practical Guides
 
 - [**Real-World Scenarios**](real_world_scenarios.md) - Business use cases
 - [**Skills Matrix**](skills_matrix.md) - Skills developed per lab
-- [**Learning Map**](learning_map.json) - Prerequisites and progression
+- [**Lab Manifest**](../labs/MANIFEST.json) - Prerequisites and progression per lab
 
 ---
 
@@ -105,20 +104,20 @@ Welcome to the comprehensive documentation hub for the MongoDB NoSQL Databases L
 
 - [**Docker Setup**](../DOCKER_SETUP.md) - Containerized environment
 - [**Environment Variables**](../.env.template) - Configuration template
-- [**MongoDB Atlas Integration**](mongodb_atlas_integration.md) - Cloud deployment
+- [**Windows Notes**](../WindowsInstructions.md) - Running the labs on Windows
 
 ### Data & Schemas
 
 - [**Data Dictionary**](../data/DATA_DICTIONARY.md) - Dataset schemas
 - [**Sample Data README**](../data/README.md) - Available datasets
-- [**Schema Documentation**](../data/schemas/) - Field-level documentation
+- [**Validation Schemas**](../data/validation_schemas/dataset_schemas.js) - `$jsonSchema` validators for the datasets
+- [**Import Instructions**](../instructions.md) - `mongoimport` / `mongorestore` recipes
 
 ### Testing & Validation
 
 - [**Testing Framework**](testing_framework.md) - Test architecture
-- [**Testing Strategy**](testing_strategy.md) - Coverage goals
-- [**Test Patterns**](../tests/TEST_PATTERNS.md) - Best practices
-- [**Performance Baselines**](performance_baselines.md) - Benchmarks
+- [**Performance Expectations**](performance_expectations.md) - Data sizes and timing budgets per lab
+- [**Lab Checklist**](lab-checklist.md) - What every lab folder should contain
 
 ---
 
@@ -126,40 +125,31 @@ Welcome to the comprehensive documentation hub for the MongoDB NoSQL Databases L
 
 ### Development
 
-- [**Improvements Roadmap**](../IMPROVEMENTS.md) - Planned enhancements
 - [**Lab Manifest**](../labs/MANIFEST.json) - Lab metadata registry
-- [**Scripts Documentation**](../scripts/README.md) - Utility scripts
+- [**Changelog**](../CHANGELOG.md) - Release history
 
 ### Group Work
 
-- [**Group Submission Validator**](../group-work/scripts/README.md#submission-validator)
-- [**Auto-Grader**](../group-work/scripts/README.md#auto-grader)
-- [**Deadline Tracker**](../group-work/scripts/README.md#deadline-tracker)
+- [**Group Work Guide**](../group-work/README.md) - Folder structure and pull request workflow
+- [**Project Guidelines**](../group-work/instructions/project_guidelines.md) - Project scope and grading
+- [**Submission Guide**](../group-work/instructions/submission_guide.md) - How to hand in
+- [**Grading scripts**](INSTRUCTOR_GUIDE.md#grading) - Auto-grader, deadlines, peer review
 
 ---
 
 ## 🔍 Quick References
 
-### Frequently Used
-
 - [**FAQ**](FAQ.md) - Frequently asked questions
-- [**Glossary**](glossary.md) - MongoDB terminology
-- [**Commands Cheatsheet**](cheatsheet.md) - Common MongoDB commands
-
-### Integration Guides
-
-- [**VS Code Setup**](../.vscode/README.md) - Editor configuration
-- [**Git Workflow**](git_workflow.md) - Version control best practices
-- [**CI/CD Pipeline**](../.github/workflows/README.md) - Automation
+- [**Commands Cheatsheet (PDF)**](../sebenta/mongo_commands_cheatsheet_full.pdf) - Common MongoDB commands
+- [**mongosh Practice**](../exercises/mongo_db_practice_shell.md) - Shell drills
 
 ---
 
 ## 📞 Support & Help
 
-- **Issues**: [GitHub Issues](https://github.com/anthropics/nosql-databases-labs/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/anthropics/nosql-databases-labs/discussions)
-- **Email**: instructor@example.edu
-- **Office Hours**: See course syllabus
+- **Issues**: [GitHub Issues](https://github.com/DiogoRibeiro7/nosql-databases-labs/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/DiogoRibeiro7/nosql-databases-labs/discussions)
+- **Contact**: Diogo Ribeiro, dfr@esmad.ipp.pt
 
 ---
 
@@ -168,8 +158,3 @@ Welcome to the comprehensive documentation hub for the MongoDB NoSQL Databases L
 - [← Back to Main README](../README.md)
 - [→ Start with Lab 01](../labs/lab01_intro/README.md)
 - [↑ Top of Page](#-mongodb-nosql-labs---documentation-index)
-
----
-
-_Last Updated: December 2024_
-_Version: 2.0.0_

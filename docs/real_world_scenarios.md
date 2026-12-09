@@ -807,7 +807,3 @@ db.enrollments.aggregate([
 - Proper modeling and indexing crucial for performance at scale
 
 _These scenarios demonstrate MongoDB's versatility across industries. Each lab teaches skills directly applicable to these production use cases._
-
----
-
-_Last Updated: December 2024_
