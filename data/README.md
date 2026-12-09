@@ -54,6 +54,9 @@ In December 2026 the datasets that no lab, exercise or setup script used moved t
 `sample_databases`, `wine_quality` and `world-db`. The platform keeps their inventory (paths,
 sizes, SHA-256) in
 [`configs/nosql-teaching-datasets-sources.json`](https://github.com/DiogoRibeiro7/data-platform-lab/blob/main/configs/nosql-teaching-datasets-sources.json).
+Each folder is also an external record in the [data registry](https://github.com/DiogoRibeiro7/data)
+(`external/nosql-labs-<folder>`), which keeps a private copy of its files in the registry's R2
+bucket.
 
 The files themselves stay in this repository's history at commit `406a8b1`. To get one back:
 
