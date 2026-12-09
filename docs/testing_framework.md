@@ -104,7 +104,7 @@ when one does, its tests must pass. `yarn check:labs lab05` runs every Lab 05 sc
 
 Multiple GitHub Actions workflows keep the repository healthy:
 
-- `.github/workflows/labs.yml` (*Lab Scripts*): `yarn test:labs` with coverage and every Lab 01-04 script on MongoDB 7.0 and 8.0, plus a job that starts the Lab 05 replica set and runs all its scripts. Runs on pull requests that touch labs, on `develop`/`main` and weekly.
+- `.github/workflows/labs.yml` (*Lab Scripts*): `yarn test:labs` with coverage and every Lab 01-04 script on MongoDB 7.0 and 8.0, plus a job that starts the Lab 05 replica set and runs all its scripts. Runs on pull requests that touch labs, on `main` and weekly.
 - `.github/workflows/ci.yml`: lint, formatting, dataset smoke and unit tests, the Python faker generator tests, informational benchmarks and the group submission checks.
 - `.github/workflows/dataset-consistency.yml`: scheduled dataset validation plus runs when files under `data/` change.
 - `.github/workflows/docs-lint.yml`: markdownlint and relative-link checks for every README/guide update.
