@@ -6,12 +6,15 @@
 [![Dataset Consistency](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/dataset-consistency.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/dataset-consistency.yml)
 [![Security Scans](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/security-scans.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/security-scans.yml)
 [![Lab Scripts](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/labs.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/labs.yml)
+[![Docs Site](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/docs-site.yml/badge.svg)](https://diogoribeiro7.github.io/nosql-databases-labs/)
 [![Docs Lint](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/docs-lint.yml)
 [![Release & Version Control](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/release.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/release.yml)
 [![Version Preview](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/version-preview.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/version-preview.yml)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-026e00?logo=node.js&logoColor=white)](#tooling--setup-checklist)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](#tooling--setup-checklist)
 [![Codecov](https://codecov.io/gh/diogoribeiro7/nosql-databases-labs/branch/main/graph/badge.svg)](https://codecov.io/gh/diogoribeiro7/nosql-databases-labs)
+
+**Documentation site:** <https://diogoribeiro7.github.io/nosql-databases-labs/> (labs, setup, group project and instructor guides in one place).
 
 Hands-on home for the NoSQL Databases course. Clone the repo, run the mongosh-first lab scripts, and document your findings inside each lab folder. Every lab ships with import scripts, tests, and optional practice exercises. Use this README as your quick reference while lab READMEs dive into specifics.
 

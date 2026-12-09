@@ -8,14 +8,18 @@
  * Only relative links and images are checked (external URLs and in-page anchors are
  * skipped). Student folders in group-work/group_* and the datasets in data/
  * subfolders are left out: they are not maintained with the course material.
+ * The documentation site's own pages (docs/site) link site-relative and are
+ * checked by `mkdocs build --strict`.
  */
 
 const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const SKIP_DIRS = new Set([".git", "node_modules", ".yarn", "coverage"]);
-const SKIP_PATTERNS = [/^group-work\/group_[^/]+/i, /^data\/[^/]+\//];
+const SKIP_DIRS = new Set([".git", "node_modules", ".yarn", "coverage", "build", "site"]);
+// docs/site holds the documentation site's own pages: their links are site-relative
+// and checked by `mkdocs build --strict` instead.
+const SKIP_PATTERNS = [/^group-work\/group_[^/]+/i, /^data\/[^/]+\//, /^docs\/site\//];
 
 const LINK = /\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
 const FENCE = /^(```|~~~)/;
