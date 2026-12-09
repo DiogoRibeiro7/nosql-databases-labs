@@ -1,5 +1,3 @@
-/* global cat */
-
 // Lab 04 – Aggregation Dataset Importer (mongosh)
 // Usage:
 //   mongosh "mongodb://localhost:27017" --file labs/lab04_aggregation/import_data_mongosh.js
@@ -33,8 +31,8 @@ function joinPath(a, b) {
 }
 
 function readJsonArray(filePath) {
-  // mongosh provides cat() to read files from local FS
-  var raw = cat(filePath);
+  // mongosh can load Node.js modules; cat() only existed in the legacy mongo shell.
+  var raw = require("fs").readFileSync(filePath, "utf8");
   var parsed = JSON.parse(raw);
   if (!Array.isArray(parsed)) {
     throw new Error("Expected JSON array in " + filePath);
@@ -103,27 +101,24 @@ function importCollection(dbase, datasetDir, dataset) {
 }
 
 function createIndexes(dbase) {
+  // In mongosh, createIndexes() takes key patterns, not the { key, name } specs
+  // the Node.js driver accepts, so each index is created on its own.
+
   // sales
-  dbase.sales.createIndexes([
-    { key: { date: 1 }, name: "date_1" },
-    { key: { customer_id: 1 }, name: "customer_id_1" },
-    { key: { product_id: 1 }, name: "product_id_1" },
-    { key: { date: 1, customer_id: 1 }, name: "date_customer" },
-  ]);
+  dbase.sales.createIndex({ date: 1 }, { name: "date_1" });
+  dbase.sales.createIndex({ customer_id: 1 }, { name: "customer_id_1" });
+  dbase.sales.createIndex({ product_id: 1 }, { name: "product_id_1" });
+  dbase.sales.createIndex({ date: 1, customer_id: 1 }, { name: "date_customer" });
 
   // products
-  dbase.products.createIndexes([
-    { key: { product_id: 1 }, unique: true, name: "product_id_1" },
-    { key: { category: 1 }, name: "category_1" },
-    { key: { supplier: 1 }, name: "supplier_1" },
-  ]);
+  dbase.products.createIndex({ product_id: 1 }, { unique: true, name: "product_id_1" });
+  dbase.products.createIndex({ category: 1 }, { name: "category_1" });
+  dbase.products.createIndex({ supplier: 1 }, { name: "supplier_1" });
 
   // customers
-  dbase.customers.createIndexes([
-    { key: { customer_id: 1 }, unique: true, name: "customer_id_1" },
-    { key: { segment: 1 }, name: "segment_1" },
-    { key: { country: 1 }, name: "country_1" },
-  ]);
+  dbase.customers.createIndex({ customer_id: 1 }, { unique: true, name: "customer_id_1" });
+  dbase.customers.createIndex({ segment: 1 }, { name: "segment_1" });
+  dbase.customers.createIndex({ country: 1 }, { name: "country_1" });
 
   print("✓ Indexes created");
 }

@@ -16,7 +16,7 @@ use("lab03_movies");
 // Load test framework if available
 let TestFramework;
 try {
-  load("../tests/test_framework.js");
+  load(require("path").join(__dirname, "../../tests/test_framework.js"));
 } catch (e) {
   print(`⚠️  Could not load shared test framework: ${e.message}`);
   // Define inline if not available
@@ -363,8 +363,9 @@ testFramework.test("Index test 1: Genre index performance", function () {
 
   // Check if index is being used
   const stage = explainResult.queryPlanner.winningPlan.stage;
+  // MongoDB 8.0 can report EXPRESS_IXSCAN for simple index lookups
   this.assert(
-    stage === "IXSCAN" || stage === "FETCH",
+    stage.includes("IXSCAN") || stage === "FETCH",
     `Query should use index, but using ${stage}`
   );
 
@@ -409,8 +410,10 @@ testFramework.test("Index test 2: Compound index effectiveness", function () {
 });
 
 testFramework.test("Index test 3: Text index functionality", function () {
-  // Create text index
-  db.movies.createIndex({ title: "text", plot: "text" });
+  // Create a text index unless one exists (a collection can only have one)
+  if (!db.movies.getIndexes().some((index) => index.key._fts === "text")) {
+    db.movies.createIndex({ title: "text", plot: "text" });
+  }
 
   const searchResults = db.movies
     .find({

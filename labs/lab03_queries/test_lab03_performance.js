@@ -567,7 +567,10 @@ async function runPerformanceTests() {
 
 // Run tests if executed directly
 if (require.main === module) {
-  runPerformanceTests().catch(console.error);
+  runPerformanceTests().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { PerformanceTester, runPerformanceTests };

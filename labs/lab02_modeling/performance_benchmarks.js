@@ -404,7 +404,10 @@ async function runBenchmarks() {
 if (require.main === module) {
   console.log("Lab 02 - Performance Benchmark Suite");
   console.log("=".repeat(60));
-  runBenchmarks().catch(console.error);
+  runBenchmarks().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { runBenchmarks, benchmarkQuery };

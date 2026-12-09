@@ -112,6 +112,7 @@ async function importData() {
         console.log(`✓ Imported ${result.insertedCount} documents into ${collectionName}`);
       } catch (error) {
         console.error(`Error importing ${collectionName}:`, error.message);
+        process.exitCode = 1;
         throw error;
       }
     }
@@ -184,13 +185,17 @@ async function createIndexes(db) {
     console.log("✓ Created indexes for reviews collection");
   } catch (error) {
     console.error("Error creating indexes:", error.message);
+    process.exitCode = 1;
     throw error;
   }
 }
 
 // Run the import
 if (require.main === module) {
-  importData().catch(console.error);
+  importData().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { importData, DATABASE_NAME };

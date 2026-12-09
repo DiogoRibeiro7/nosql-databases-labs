@@ -2,7 +2,13 @@ name: Comprehensive CI/CD Pipeline
 
 on:
   push:
+    branches: [main, develop]
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   MONGODB_VERSION: '7.0'
@@ -45,9 +51,9 @@ jobs:
           # Only lint Python files if they exist
           if find . -name "*.py" -not -path "./node_modules/*" -not -path "./venv/*" | grep -q .; then
             # Stop on Python syntax errors or undefined names
-            flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=node_modules,venv || true
+            flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=node_modules,venv,.yarn
             # Exit-zero treats all errors as warnings
-            flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics --exclude=node_modules,venv || true
+            flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics --exclude=node_modules,venv,.yarn
           else
             echo "No Python files found to lint"
           fi
@@ -111,7 +117,6 @@ jobs:
           fi
         env:
           MONGODB_URI: mongodb://localhost:27017
-        continue-on-error: true
 
       - name: Upload Python Coverage to Codecov
         if: always()
@@ -133,16 +138,11 @@ jobs:
           name: python-faker-test-results
 
   # ============================================================================
-  # Node.js MongoDB Labs Tests with Coverage
+  # Node.js quality checks (lab scripts run in .github/workflows/labs.yml)
   # ============================================================================
-  mongodb-labs-tests:
-    name: MongoDB Labs Tests & Coverage
+  node-quality:
+    name: Lint, Data Smoke & Unit Tests
     runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: mongo:7.0
-        ports:
-          - 27017:27017
 
     steps:
       - name: Checkout repository
@@ -156,109 +156,17 @@ jobs:
       - name: Enable Corepack
         run: corepack enable
 
-      - name: Get Yarn cache directory
-        id: labs-yarn-cache
-        run: echo "dir=$(yarn config get cacheFolder)" >> $GITHUB_OUTPUT
-
-      - name: Cache Yarn dependencies
-        uses: actions/cache@v5
-        with:
-          path: ${{ steps.labs-yarn-cache.outputs.dir }}
-          key: ${{ runner.os }}-labs-yarn-${{ hashFiles('yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-labs-yarn-
-
       - name: Install dependencies
-        run: |
-          yarn install --immutable
-          npm install -g mongosh || true
+        run: yarn install --immutable
 
-      - name: Run linters and dataset smoke tests
+      - name: Lint, dataset smoke tests and unit tests
         run: yarn test
-
-      - name: Wait for MongoDB to be ready
-        run: |
-          for i in {1..30}; do
-            if mongosh --host 127.0.0.1 --quiet --eval "db.adminCommand({ ping: 1 })" > /dev/null 2>&1; then
-              echo "MongoDB is ready"
-              exit 0
-            fi
-            echo "Waiting for MongoDB..."
-            sleep 2
-          done
-          echo "MongoDB did not become ready in time" >&2
-          exit 1
-
-      # Lab 01 Tests with Coverage
-      - name: Lab 01 - Import and Test with Coverage
-        run: |
-          cd labs/lab01_intro
-          mongosh --host 127.0.0.1 --file import_data.js
-          mongosh --host 127.0.0.1 --file test_setup.js
-          mongosh --host 127.0.0.1 --file test_queries.js
-          if [ -f test_queries.js ]; then
-            yarn c8 --reporter=lcov --reporter=text node test_queries.js || true
-          fi
-          cd ../..
-        env:
-          MONGODB_URI: mongodb://127.0.0.1:27017
-
-      # Lab 02 Tests with Coverage
-      - name: Lab 02 - Import and Test with Coverage
-        run: |
-          cd labs/lab02_modeling
-          mongosh --host 127.0.0.1 --file import_data_mongosh.js
-          mongosh --host 127.0.0.1 --file queries_mongosh.js
-          mongosh --host 127.0.0.1 --file test_queries_mongosh.js
-          if [ -f test_queries.js ]; then
-            yarn c8 --reporter=lcov --reporter=text node test_queries.js || true
-          fi
-          if [ -f run_all_tests.js ]; then
-            yarn c8 --reporter=lcov --reporter=text node run_all_tests.js --quick || true
-          fi
-          cd ../..
-        env:
-          MONGODB_URI: mongodb://127.0.0.1:27017
-
-      # Lab 03 Tests with Coverage
-      - name: Lab 03 - Import and Test with Coverage
-        run: |
-          cd labs/lab03_queries
-          node import_data.js
-          yarn c8 --reporter=lcov --reporter=text node test_data_integrity.js || true
-          cd ../..
-        env:
-          MONGODB_URI: mongodb://127.0.0.1:27017
-          LAB03_LIMIT_MOVIES: 60
-          LAB03_LIMIT_THEATERS: 15
-          LAB03_LIMIT_USERS: 20
-          LAB03_LIMIT_COMMENTS: 100
-          LAB03_LIMIT_SESSIONS: 60
-
-      # Lab 04 Tests with Coverage
-      - name: Lab 04 - Import and Test with Coverage
-        run: |
-          cd labs/lab04_aggregation
-          node import_data.js
-          yarn c8 --reporter=lcov --reporter=text node test_lab04.js || true
-          cd ../..
-        env:
-          MONGODB_URI: mongodb://127.0.0.1:27017
-
-      - name: Upload Node.js Coverage to Codecov
-        if: always()
-        uses: codecov/codecov-action@v6
-        with:
-          files: ./labs/*/coverage/lcov.info
-          flags: nodejs-labs
-          name: nodejs-coverage
-          token: ${{ secrets.CODECOV_TOKEN }}
 
   # ============================================================================
   # Performance Benchmarks
   # ============================================================================
   performance-benchmarks:
-    name: Performance Benchmarks
+    name: Performance Benchmarks (informational)
     runs-on: ubuntu-latest
     services:
       mongodb:
@@ -340,62 +248,6 @@ jobs:
         with:
           name: benchmark-results
           path: labs/*/benchmark_results.json
-
-  # ============================================================================
-  # Data Integrity Validation
-  # ============================================================================
-  data-integrity:
-    name: Data Integrity Validation
-    runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: mongo:7.0
-        ports:
-          - 27017:27017
-
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Get Yarn cache directory
-        id: integrity-yarn-cache
-        run: echo "dir=$(yarn config get cacheFolder)" >> $GITHUB_OUTPUT
-
-      - name: Cache Yarn dependencies
-        uses: actions/cache@v5
-        with:
-          path: ${{ steps.integrity-yarn-cache.outputs.dir }}
-          key: ${{ runner.os }}-integrity-yarn-${{ hashFiles('yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-integrity-yarn-
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Run Data Integrity Validation
-        run: |
-          if [ -f labs/lab02_modeling/data_integrity_validator.js ]; then
-            cd labs/lab02_modeling
-            node import_data.js || true
-            node data_integrity_validator.js || true
-            cd ../..
-          fi
-        env:
-          MONGODB_URI: mongodb://127.0.0.1:27017
-
-      - name: Upload Validation Reports
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: validation-reports
-          path: labs/*/validation_report.json
 
   # ============================================================================
   # Group Deliverables Integration Tests
@@ -528,7 +380,7 @@ jobs:
 
       - name: Install mongosh
         if: steps.group-check.outputs.has_project == 'true'
-        run: npm install -g mongosh || true
+        run: npm install -g mongosh
 
       - name: Install dependencies for group
         if: steps.group-check.outputs.has_project == 'true' && steps.group-check.outputs.has_package_json == 'true'
@@ -589,7 +441,7 @@ jobs:
   # ============================================================================
   coverage-summary:
     name: Coverage Report (Target >80%)
-    needs: [python-faker-tests, mongodb-labs-tests, group-mongodb-tests]
+    needs: [python-faker-tests, node-quality, group-mongodb-tests]
     runs-on: ubuntu-latest
     if: always()
 
@@ -602,8 +454,9 @@ jobs:
           echo "" >> coverage-summary.md
           echo "### Status:" >> coverage-summary.md
           echo "- Python Faker: ${{ needs.python-faker-tests.result }}" >> coverage-summary.md
-          echo "- Node.js Labs: ${{ needs.mongodb-labs-tests.result }}" >> coverage-summary.md
-          echo "- Group 22 MongoDB: ${{ needs.group-22-mongodb-tests.result }}" >> coverage-summary.md
+          echo "- Node.js quality: ${{ needs.node-quality.result }}" >> coverage-summary.md
+          echo "- Group MongoDB tests: ${{ needs.group-mongodb-tests.result }}" >> coverage-summary.md
+          echo "- Lab scripts: see the Lab Scripts workflow" >> coverage-summary.md
           echo "" >> coverage-summary.md
           echo "View detailed reports at: https://codecov.io/gh/${{ github.repository }}" >> coverage-summary.md
 

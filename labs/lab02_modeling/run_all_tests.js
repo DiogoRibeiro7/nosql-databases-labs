@@ -13,6 +13,7 @@
 
 const { spawn } = require("child_process");
 const fs = require("fs");
+const path = require("path");
 
 // Test suite configuration
 const testSuites = [
@@ -70,26 +71,27 @@ function runTestSuite(suite) {
 
     const startTime = Date.now();
 
-    // Check if file exists
-    if (!fs.existsSync(suite.file)) {
-      console.log(`⚠️ Test file not found: ${suite.file}`);
-      if (suite.required) {
-        console.log("This is a required test suite. Skipping...");
-      }
+    // Suites live next to this runner, so it works from any working directory.
+    const file = path.join(__dirname, suite.file);
+
+    if (!fs.existsSync(file)) {
+      console.log(`⚠️ Test file not found: ${file}`);
       resolve({
         name: suite.name,
-        status: "skipped",
+        // A missing required suite is a failure, not something to skip silently.
+        status: suite.required ? "failed" : "skipped",
         reason: "File not found",
         duration: 0,
       });
       return;
     }
 
-    // Run the test
+    // Run the test from the lab folder so its reports land there.
     const args = suite.args || [];
-    const child = spawn("node", [suite.file, ...args], {
+    const child = spawn(process.execPath, [file, ...args], {
       stdio: "inherit",
       env: process.env,
+      cwd: __dirname,
     });
 
     child.on("close", (code) => {
@@ -180,7 +182,7 @@ function generateFinalReport() {
   }
 
   // Save summary to file
-  const reportFile = "test_summary_report.json";
+  const reportFile = path.join(__dirname, "test_summary_report.json");
   fs.writeFileSync(
     reportFile,
     JSON.stringify(
@@ -202,8 +204,8 @@ function generateFinalReport() {
 
   console.log(`\n✓ Test summary saved to ${reportFile}`);
 
-  // Exit with appropriate code
-  process.exit(failed > 0 ? 1 : 0);
+  // Exit non-zero when any suite failed or a required suite did not pass.
+  process.exit(failed > 0 || requiredPassed < requiredSuites.length ? 1 : 0);
 }
 
 /**

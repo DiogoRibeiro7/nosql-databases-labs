@@ -2,7 +2,7 @@
 // This file demonstrates fundamental aggregation concepts
 //
 // Run:
-//   mongosh "mongodb://localhost:27017" --file labs/lab04_aggregation/basic_aggregations_mongosh.js
+//   mongosh "mongodb://localhost:27017" --file labs/lab04_aggregation/aggregation_basics_mongosh.js
 
 "use strict";
 
@@ -33,9 +33,9 @@ var totalRevenue = db.sales
     {
       $group: {
         _id: null,
-        total_revenue: { $sum: "$amount" },
+        total_revenue: { $sum: "$total_amount" },
         total_orders: { $sum: 1 }, // $count is a stage, not an accumulator
-        avg_order_value: { $avg: "$amount" },
+        avg_order_value: { $avg: "$total_amount" },
       },
     },
   ])
@@ -63,7 +63,7 @@ var q4Sales = db.sales
     {
       $group: {
         _id: null,
-        revenue: { $sum: "$amount" },
+        revenue: { $sum: "$total_amount" },
         orders: { $sum: 1 },
       },
     },
@@ -93,9 +93,9 @@ var revenueBySegment = db.sales
     {
       $group: {
         _id: "$customer.segment",
-        revenue: { $sum: "$amount" },
+        revenue: { $sum: "$total_amount" },
         orders: { $sum: 1 },
-        avg_order: { $avg: "$amount" },
+        avg_order: { $avg: "$total_amount" },
       },
     },
     { $sort: { revenue: -1 } },
@@ -123,7 +123,7 @@ var monthlyRevenue = db.sales
           year: { $year: "$date" },
           month: { $month: "$date" },
         },
-        revenue: { $sum: "$amount" },
+        revenue: { $sum: "$total_amount" },
         orders: { $sum: 1 },
       },
     },
@@ -152,7 +152,7 @@ var formattedSales = db.sales
         order_id: "$_id",
         date: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
         customer: "$customer_id",
-        amount: { $round: ["$amount", 2] },
+        amount: { $round: ["$total_amount", 2] },
         year: { $year: "$date" },
         month: { $month: "$date" },
         dayOfWeek: { $dayOfWeek: "$date" },
@@ -177,9 +177,9 @@ var topCustomers = db.sales
     {
       $group: {
         _id: "$customer_id",
-        total_spent: { $sum: "$amount" },
+        total_spent: { $sum: "$total_amount" },
         order_count: { $sum: 1 },
-        avg_order: { $avg: "$amount" },
+        avg_order: { $avg: "$total_amount" },
       },
     },
     { $sort: { total_spent: -1 } },
@@ -259,14 +259,14 @@ var orderSizes = db.sales
     {
       $project: {
         customer_id: 1,
-        amount: 1,
+        total_amount: 1,
         order_size: {
           $cond: {
-            if: { $gte: ["$amount", 200] },
+            if: { $gte: ["$total_amount", 200] },
             then: "Large",
             else: {
               $cond: {
-                if: { $gte: ["$amount", 100] },
+                if: { $gte: ["$total_amount", 100] },
                 then: "Medium",
                 else: "Small",
               },
@@ -279,8 +279,8 @@ var orderSizes = db.sales
       $group: {
         _id: "$order_size",
         count: { $sum: 1 },
-        total_revenue: { $sum: "$amount" },
-        avg_amount: { $avg: "$amount" },
+        total_revenue: { $sum: "$total_amount" },
+        avg_amount: { $avg: "$total_amount" },
       },
     },
     { $sort: { avg_amount: -1 } },
@@ -303,10 +303,10 @@ var stats = db.sales
     {
       $group: {
         _id: null,
-        min_order: { $min: "$amount" },
-        max_order: { $max: "$amount" },
-        avg_order: { $avg: "$amount" },
-        std_deviation: { $stdDevPop: "$amount" },
+        min_order: { $min: "$total_amount" },
+        max_order: { $max: "$total_amount" },
+        avg_order: { $avg: "$total_amount" },
+        std_deviation: { $stdDevPop: "$total_amount" },
         total_quantity: { $sum: "$quantity" },
         unique_customers: { $addToSet: "$customer_id" },
       },
@@ -339,11 +339,11 @@ var facetedResults = db.sales
     {
       $facet: {
         revenue_by_month: [
-          { $group: { _id: { $month: "$date" }, revenue: { $sum: "$amount" } } },
+          { $group: { _id: { $month: "$date" }, revenue: { $sum: "$total_amount" } } },
           { $sort: { _id: 1 } },
         ],
         top_products: [
-          { $group: { _id: "$product_id", revenue: { $sum: "$amount" } } },
+          { $group: { _id: "$product_id", revenue: { $sum: "$total_amount" } } },
           { $sort: { revenue: -1 } },
           { $limit: 3 },
         ],
@@ -352,8 +352,8 @@ var facetedResults = db.sales
             $group: {
               _id: null,
               total_orders: { $sum: 1 },
-              total_revenue: { $sum: "$amount" },
-              avg_order: { $avg: "$amount" },
+              total_revenue: { $sum: "$total_amount" },
+              avg_order: { $avg: "$total_amount" },
             },
           },
         ],

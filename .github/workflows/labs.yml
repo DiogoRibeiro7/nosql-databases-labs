@@ -1,0 +1,88 @@
+name: Lab Scripts
+
+# Runs every lab script against real MongoDB servers. A failing script fails the
+# job, so a green badge means the labs work as documented.
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'labs/**'
+      - 'tests/**'
+      - 'scripts/run_lab_tests.js'
+      - 'scripts/check_lab_scripts.sh'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.github/workflows/labs.yml'
+  pull_request:
+    paths:
+      - 'labs/**'
+      - 'tests/**'
+      - 'scripts/run_lab_tests.js'
+      - 'scripts/check_lab_scripts.sh'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.github/workflows/labs.yml'
+  schedule:
+    # Weekly, to catch new MongoDB patch releases and mongosh changes
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: labs-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  labs:
+    name: Labs on MongoDB ${{ matrix.mongodb }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mongodb: ['7.0', '8.0']
+    services:
+      mongodb:
+        image: mongo:${{ matrix.mongodb }}
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping: 1})'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: |
+          yarn install --immutable
+          npm install -g mongosh
+
+      - name: Lab test suites with coverage (yarn test:labs)
+        run: yarn c8 --reporter=lcov --reporter=text-summary node scripts/run_lab_tests.js
+
+      - name: Upload lab coverage to Codecov
+        if: ${{ !cancelled() && matrix.mongodb == '8.0' }}
+        uses: codecov/codecov-action@v6
+        with:
+          files: ./coverage/lcov.info
+          flags: nodejs-labs
+          name: nodejs-labs-coverage
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Every lab script
+        if: ${{ !cancelled() }}
+        run: bash scripts/check_lab_scripts.sh

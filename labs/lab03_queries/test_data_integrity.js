@@ -620,7 +620,10 @@ async function runDataIntegrityTests() {
 
 // Run tests if executed directly
 if (require.main === module) {
-  runDataIntegrityTests().catch(console.error);
+  runDataIntegrityTests().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { DataIntegrityTester, runDataIntegrityTests };

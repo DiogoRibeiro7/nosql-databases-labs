@@ -35,9 +35,9 @@ async function runBasicAggregations() {
         {
           $group: {
             _id: null,
-            total_revenue: { $sum: "$amount" },
+            total_revenue: { $sum: "$total_amount" },
             total_orders: { $count: {} }, // MongoDB 5.0+ accumulator
-            avg_order_value: { $avg: "$amount" },
+            avg_order_value: { $avg: "$total_amount" },
           },
         },
       ])
@@ -65,7 +65,7 @@ async function runBasicAggregations() {
         {
           $group: {
             _id: null,
-            revenue: { $sum: "$amount" },
+            revenue: { $sum: "$total_amount" },
             orders: { $count: {} },
           },
         },
@@ -95,9 +95,9 @@ async function runBasicAggregations() {
         {
           $group: {
             _id: "$customer.segment",
-            revenue: { $sum: "$amount" },
+            revenue: { $sum: "$total_amount" },
             orders: { $count: {} },
-            avg_order: { $avg: "$amount" },
+            avg_order: { $avg: "$total_amount" },
           },
         },
         { $sort: { revenue: -1 } },
@@ -124,7 +124,7 @@ async function runBasicAggregations() {
               year: { $year: "$date" },
               month: { $month: "$date" },
             },
-            revenue: { $sum: "$amount" },
+            revenue: { $sum: "$total_amount" },
             orders: { $count: {} },
           },
         },
@@ -159,7 +159,7 @@ async function runBasicAggregations() {
             order_id: "$_id",
             date: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
             customer: "$customer_id",
-            amount: { $round: ["$amount", 2] },
+            amount: { $round: ["$total_amount", 2] },
             year: { $year: "$date" },
             month: { $month: "$date" },
             dayOfWeek: { $dayOfWeek: "$date" },
@@ -185,9 +185,9 @@ async function runBasicAggregations() {
         {
           $group: {
             _id: "$customer_id",
-            total_spent: { $sum: "$amount" },
+            total_spent: { $sum: "$total_amount" },
             order_count: { $count: {} },
-            avg_order: { $avg: "$amount" },
+            avg_order: { $avg: "$total_amount" },
           },
         },
         { $sort: { total_spent: -1 } },
@@ -259,14 +259,14 @@ async function runBasicAggregations() {
         {
           $project: {
             customer_id: 1,
-            amount: 1,
+            total_amount: 1,
             order_size: {
               $cond: {
-                if: { $gte: ["$amount", 200] },
+                if: { $gte: ["$total_amount", 200] },
                 then: "Large",
                 else: {
                   $cond: {
-                    if: { $gte: ["$amount", 100] },
+                    if: { $gte: ["$total_amount", 100] },
                     then: "Medium",
                     else: "Small",
                   },
@@ -279,8 +279,8 @@ async function runBasicAggregations() {
           $group: {
             _id: "$order_size",
             count: { $count: {} },
-            total_revenue: { $sum: "$amount" },
-            avg_amount: { $avg: "$amount" },
+            total_revenue: { $sum: "$total_amount" },
+            avg_amount: { $avg: "$total_amount" },
           },
         },
         { $sort: { avg_amount: -1 } },
@@ -304,10 +304,10 @@ async function runBasicAggregations() {
         {
           $group: {
             _id: null,
-            min_order: { $min: "$amount" },
-            max_order: { $max: "$amount" },
-            avg_order: { $avg: "$amount" },
-            std_deviation: { $stdDevPop: "$amount" },
+            min_order: { $min: "$total_amount" },
+            max_order: { $max: "$total_amount" },
+            avg_order: { $avg: "$total_amount" },
+            std_deviation: { $stdDevPop: "$total_amount" },
             total_quantity: { $sum: "$quantity" },
             unique_customers: { $addToSet: "$customer_id" },
           },
@@ -346,7 +346,7 @@ async function runBasicAggregations() {
                     year: { $year: "$date" },
                     month: { $month: "$date" },
                   },
-                  revenue: { $sum: "$amount" },
+                  revenue: { $sum: "$total_amount" },
                 },
               },
               { $sort: { "_id.year": 1, "_id.month": 1 } },
@@ -355,7 +355,7 @@ async function runBasicAggregations() {
               {
                 $group: {
                   _id: "$product_id",
-                  revenue: { $sum: "$amount" },
+                  revenue: { $sum: "$total_amount" },
                 },
               },
               { $sort: { revenue: -1 } },
@@ -366,8 +366,8 @@ async function runBasicAggregations() {
                 $group: {
                   _id: null,
                   total_orders: { $count: {} },
-                  total_revenue: { $sum: "$amount" },
-                  avg_order: { $avg: "$amount" },
+                  total_revenue: { $sum: "$total_amount" },
+                  avg_order: { $avg: "$total_amount" },
                 },
               },
             ],

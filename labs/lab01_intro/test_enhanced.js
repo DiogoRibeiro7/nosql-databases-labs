@@ -6,78 +6,78 @@
  */
 
 // Load the test framework
-load("../../tests/test_framework.js");
+load(require("path").join(__dirname, "../../tests/test_framework.js"));
 
 // Create test instance
-const tester = new TestFramework("lab01_student", "customers");
+// The suite uses its own scratch database so it neither depends on nor changes
+// the lab01_student data you imported.
+const tester = new TestFramework("lab01_enhanced_test", "customers");
 
 // Test Suite
 tester.suite("Lab 01 - MongoDB Introduction Tests", function () {
   // Setup: Ensure test data exists
   this.beforeAll(function () {
-    // Check if collection exists and has data
-    const count = this.collection.countDocuments();
-    if (count === 0) {
-      // Insert test data
-      this.collection.insertMany([
-        {
-          name: "John Doe",
-          email: "john@example.com",
-          age: 35,
-          city: "New York",
-          country: "USA",
-          purchases: [
-            { product: "Laptop", price: 1200 },
-            { product: "Mouse", price: 25 },
-          ],
-          createdAt: new Date("2024-01-15"),
-        },
-        {
-          name: "Jane Smith",
-          email: "jane@example.com",
-          age: 28,
-          city: "Los Angeles",
-          country: "USA",
-          purchases: [{ product: "Phone", price: 800 }],
-          createdAt: new Date("2024-01-20"),
-        },
-        {
-          name: "Bob Johnson",
-          email: "bob@example.com",
-          age: 42,
-          city: "Chicago",
-          country: "USA",
-          purchases: [],
-          createdAt: new Date("2024-02-01"),
-        },
-        {
-          name: "Alice Brown",
-          email: "alice@example.com",
-          age: 31,
-          city: "Toronto",
-          country: "Canada",
-          purchases: [
-            { product: "Tablet", price: 500 },
-            { product: "Keyboard", price: 100 },
-            { product: "Monitor", price: 300 },
-          ],
-          createdAt: new Date("2024-02-10"),
-        },
-        {
-          name: "Charlie Wilson",
-          email: "charlie@example.com",
-          age: 25,
-          city: "New York",
-          country: "USA",
-          purchases: [{ product: "Headphones", price: 150 }],
-          createdAt: new Date("2024-02-15"),
-        },
-      ]);
-      print("   Inserted test data");
-    }
+    // Start every run from the same five documents
+    this.collection.drop();
+    // Insert test data
+    this.collection.insertMany([
+      {
+        name: "John Doe",
+        email: "john@example.com",
+        age: 35,
+        city: "New York",
+        country: "USA",
+        purchases: [
+          { product: "Laptop", price: 1200 },
+          { product: "Mouse", price: 25 },
+        ],
+        createdAt: new Date("2024-01-15"),
+      },
+      {
+        name: "Jane Smith",
+        email: "jane@example.com",
+        age: 28,
+        city: "Los Angeles",
+        country: "USA",
+        purchases: [{ product: "Phone", price: 800 }],
+        createdAt: new Date("2024-01-20"),
+      },
+      {
+        name: "Bob Johnson",
+        email: "bob@example.com",
+        age: 42,
+        city: "Chicago",
+        country: "USA",
+        purchases: [],
+        createdAt: new Date("2024-02-01"),
+      },
+      {
+        name: "Alice Brown",
+        email: "alice@example.com",
+        age: 31,
+        city: "Toronto",
+        country: "Canada",
+        purchases: [
+          { product: "Tablet", price: 500 },
+          { product: "Keyboard", price: 100 },
+          { product: "Monitor", price: 300 },
+        ],
+        createdAt: new Date("2024-02-10"),
+      },
+      {
+        name: "Charlie Wilson",
+        email: "charlie@example.com",
+        age: 25,
+        city: "New York",
+        country: "USA",
+        purchases: [{ product: "Headphones", price: 150 }],
+        createdAt: new Date("2024-02-15"),
+      },
+    ]);
+    print("   Inserted test data");
 
-    // Create indexes for performance tests
-    this.collection.createIndex({ email: 1 });
+    // Create indexes for performance tests (email is unique, as in import_data_mongosh.js)
+    this.collection.createIndex({ email: 1 }, { unique: true });
     this.collection.createIndex({ age: 1 });
     this.collection.createIndex({ city: 1, country: 1 });
   });

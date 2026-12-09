@@ -339,7 +339,10 @@ class Lab01Tests {
 // Run tests
 if (require.main === module) {
   const tests = new Lab01Tests();
-  tests.run().catch(console.error);
+  tests.run().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = Lab01Tests;

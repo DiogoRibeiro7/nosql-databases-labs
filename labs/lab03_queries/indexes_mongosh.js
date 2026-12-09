@@ -71,6 +71,13 @@ db.movies.createIndex({ genres: 1, year: -1, "imdb.rating": -1 });
 // ========================================
 
 // 11. Text index on title and plot for full-text search
+// A collection can have only one text index, so drop any earlier one
+// (for example the default one created by queries_mongosh.js) first.
+db.movies
+  .getIndexes()
+  .filter((index) => index.key._fts === "text")
+  .forEach((index) => db.movies.dropIndex(index.name));
+
 db.movies.createIndex(
   {
     title: "text",
@@ -119,7 +126,13 @@ db.theaters.createIndex({ capacity: -1 });
 // ========================================
 
 // 19. Index on username (for login/lookup)
-db.users.createIndex({ username: 1 }, { unique: true });
+// The sample_mflix users have no username yet, and a plain unique index treats
+// every missing value as null (so the second user would be a duplicate). A
+// partial index only enforces uniqueness on documents that have the field.
+db.users.createIndex(
+  { username: 1 },
+  { unique: true, partialFilterExpression: { username: { $exists: true } } }
+);
 
 // 20. Index on email (for login/lookup)
 db.users.createIndex({ email: 1 }, { unique: true });

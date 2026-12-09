@@ -378,7 +378,10 @@ async function testQueries() {
 if (require.main === module) {
   console.log("Lab 02 - Data Model Test Suite");
   console.log("=".repeat(60));
-  testQueries().catch(console.error);
+  testQueries().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { testQueries, DATABASE_NAME };

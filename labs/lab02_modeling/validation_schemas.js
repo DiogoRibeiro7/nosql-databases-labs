@@ -21,7 +21,7 @@ const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017";
 const customerSchema = {
   $jsonSchema: {
     bsonType: "object",
-    required: ["customer_id", "name", "email", "address", "created_at"],
+    required: ["customer_id", "name", "email", "password_hash"],
     properties: {
       customer_id: {
         bsonType: "string",
@@ -41,12 +41,12 @@ const customerSchema = {
       },
       phone: {
         bsonType: "string",
-        pattern: "^\\+?[1-9]\\d{1,14}$",
-        description: "Must be a valid international phone number",
+        pattern: "^\\+?[0-9][0-9 ()-]{5,19}$",
+        description: "Digits with optional +, spaces, dashes or parentheses",
       },
       address: {
         bsonType: "object",
-        required: ["street", "city", "state", "zip", "country"],
+        required: ["street", "city", "country"],
         properties: {
           street: {
             bsonType: "string",
@@ -65,8 +65,8 @@ const customerSchema = {
           },
           zip: {
             bsonType: "string",
-            pattern: "^[0-9]{5}(-[0-9]{4})?$",
-            description: "Must be a valid ZIP code",
+            pattern: "^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$",
+            description: "Postal code (US ZIP, UK postcode, PT código postal, ...)",
           },
           country: {
             bsonType: "string",
@@ -142,6 +142,8 @@ const productSchema = {
           "Sports",
           "Toys",
           "Food & Beverage",
+          "Accessories",
+          "Furniture",
         ],
         description: "Product category must be from predefined list",
       },
@@ -149,7 +151,7 @@ const productSchema = {
         bsonType: "string",
       },
       price: {
-        bsonType: "double",
+        bsonType: "number",
         minimum: 0.01,
         maximum: 999999.99,
         description: "Price must be positive and less than 1 million",
@@ -176,7 +178,7 @@ const productSchema = {
         bsonType: "object",
         properties: {
           average: {
-            bsonType: "double",
+            bsonType: "number",
             minimum: 1,
             maximum: 5,
           },
@@ -202,8 +204,12 @@ const productSchema = {
 const orderSchema = {
   $jsonSchema: {
     bsonType: "object",
-    required: ["order_id", "customer_id", "order_date", "items", "total_amount", "status"],
+    required: ["order_id", "customer_id", "order_date", "status", "items", "total"],
     properties: {
+      // With additionalProperties: false every allowed field must be listed, _id included.
+      _id: {
+        description: "Assigned by MongoDB or the importer",
+      },
       order_id: {
         bsonType: "string",
         pattern: "^ORD[0-9]{3,}$",
@@ -248,12 +254,17 @@ const orderSchema = {
               description: "Quantity must be between 1 and 100",
             },
             unit_price: {
-              bsonType: "double",
+              bsonType: "number",
               minimum: 0.01,
               description: "Unit price must be positive",
             },
+            subtotal: {
+              bsonType: "number",
+              minimum: 0,
+              description: "quantity * unit_price",
+            },
             discount: {
-              bsonType: "double",
+              bsonType: "number",
               minimum: 0,
               maximum: 1,
               description: "Discount as decimal (0-1)",
@@ -263,56 +274,56 @@ const orderSchema = {
       },
       shipping_address: {
         bsonType: "object",
-        required: ["street", "city", "state", "zip"],
+        required: ["street", "city", "country"],
         properties: {
-          street: {
-            bsonType: "string",
-            minLength: 5,
-          },
-          city: {
-            bsonType: "string",
-            minLength: 2,
-          },
-          state: {
-            bsonType: "string",
-            minLength: 2,
-          },
-          zip: {
-            bsonType: "string",
-            pattern: "^[0-9]{5}(-[0-9]{4})?$",
-          },
+          street: { bsonType: "string", minLength: 5 },
+          city: { bsonType: "string", minLength: 2 },
+          state: { bsonType: "string", minLength: 2 },
+          zip: { bsonType: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$" },
+          country: { bsonType: "string", minLength: 2 },
         },
       },
-      payment: {
+      billing_address: {
         bsonType: "object",
+        required: ["street", "city", "country"],
         properties: {
-          method: {
-            enum: ["credit_card", "debit_card", "paypal", "bank_transfer", "cash_on_delivery"],
-          },
-          status: {
-            enum: ["pending", "completed", "failed", "refunded"],
-          },
-          transaction_id: {
-            bsonType: "string",
-          },
+          street: { bsonType: "string", minLength: 5 },
+          city: { bsonType: "string", minLength: 2 },
+          state: { bsonType: "string", minLength: 2 },
+          zip: { bsonType: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$" },
+          country: { bsonType: "string", minLength: 2 },
         },
       },
+      payment_method: {
+        enum: ["credit_card", "debit_card", "paypal", "bank_transfer", "cash_on_delivery"],
+      },
+      // "number" matches int, long, double and decimal: a JSON value such as 0.0
+      // arrives as an integer, so "double" alone would reject it.
       subtotal: {
-        bsonType: "double",
+        bsonType: "number",
         minimum: 0,
       },
-      tax_amount: {
-        bsonType: "double",
+      tax: {
+        bsonType: "number",
         minimum: 0,
       },
       shipping_cost: {
-        bsonType: "double",
+        bsonType: "number",
         minimum: 0,
       },
-      total_amount: {
-        bsonType: "double",
+      total: {
+        bsonType: "number",
         minimum: 0.01,
-        description: "Total amount must be positive",
+        description: "subtotal + tax + shipping_cost; must be positive",
+      },
+      tracking_number: {
+        bsonType: ["string", "null"],
+      },
+      estimated_delivery: {
+        bsonType: ["date", "null"],
+      },
+      actual_delivery: {
+        bsonType: ["date", "null"],
       },
       notes: {
         bsonType: "string",
@@ -515,11 +526,13 @@ async function applyValidationSchemas() {
 
         if (collections.length > 0) {
           // Update existing collection validation
+          // "moderate" checks inserts and updates to documents that already pass,
+          // so legacy documents are not locked; "error" rejects invalid writes.
           await db.command({
             collMod: name,
             validator: schema,
-            validationLevel: "moderate", // Only validate inserts and updates
-            validationAction: "warn", // Log warnings but don't reject
+            validationLevel: "moderate",
+            validationAction: "error",
           });
           console.log(`✓ Updated validation schema for collection: ${name}`);
         } else {
@@ -533,6 +546,7 @@ async function applyValidationSchemas() {
         }
       } catch (error) {
         console.error(`✗ Error applying schema to ${name}: ${error.message}`);
+        process.exitCode = 1;
       }
     }
 
@@ -588,6 +602,19 @@ async function applyValidationSchemas() {
  */
 async function testValidation() {
   let client;
+  let failures = 0;
+
+  const expectRejected = async (label, insert) => {
+    console.log(`\n${label}`);
+    try {
+      await insert();
+      failures++;
+      console.log("✗ Validation failed: Invalid document was accepted");
+    } catch (error) {
+      console.log("✓ Validation worked: Invalid document rejected");
+      console.log(`  Error: ${error.message}`);
+    }
+  };
 
   try {
     console.log("\n" + "=".repeat(60));
@@ -598,24 +625,34 @@ async function testValidation() {
     await client.connect();
     const db = client.db(DATABASE_NAME);
 
-    // Test invalid customer (missing required field)
-    console.log("\nTest 1: Invalid customer (missing email)");
-    try {
-      await db.collection("customers").insertOne({
-        customer_id: "CUST999",
-        name: "Test User",
-        // Missing email and address
-      });
-      console.log("✗ Validation failed: Invalid document was accepted");
-    } catch (error) {
-      console.log("✓ Validation worked: Invalid document rejected");
-      console.log(`  Error: ${error.message}`);
+    // The sample data documented in model.md must satisfy the schemas.
+    console.log("\nTest 0: Sample data satisfies every schema");
+    const sampleChecks = [
+      ["customers", customerSchema],
+      ["products", productSchema],
+      ["orders", orderSchema],
+      ["reviews", reviewSchema],
+    ];
+    for (const [name, schema] of sampleChecks) {
+      const invalid = await db.collection(name).countDocuments({ $nor: [schema] });
+      if (invalid > 0) {
+        failures++;
+        console.log(`✗ ${invalid} document(s) in ${name} do not match the schema`);
+      } else {
+        console.log(`✓ ${name}: all documents match`);
+      }
     }
 
-    // Test invalid order (negative quantity)
-    console.log("\nTest 2: Invalid order (negative quantity)");
-    try {
-      await db.collection("orders").insertOne({
+    await expectRejected("Test 1: Invalid customer (missing email)", () =>
+      db.collection("customers").insertOne({
+        customer_id: "CUST999",
+        name: "Test User",
+        // Missing email and password_hash
+      })
+    );
+
+    await expectRejected("Test 2: Invalid order (negative quantity)", () =>
+      db.collection("orders").insertOne({
         order_id: "ORD999",
         customer_id: "CUST001",
         order_date: new Date(),
@@ -628,37 +665,34 @@ async function testValidation() {
             unit_price: 10.0,
           },
         ],
-        total_amount: 10.0,
-      });
-      console.log("✗ Validation failed: Invalid document was accepted");
-    } catch (error) {
-      console.log("✓ Validation worked: Invalid document rejected");
-      console.log(`  Error: ${error.message}`);
-    }
+        total: 10.0,
+      })
+    );
 
-    // Test invalid review (rating out of range)
-    console.log("\nTest 3: Invalid review (rating > 5)");
-    try {
-      await db.collection("reviews").insertOne({
+    await expectRejected("Test 3: Invalid review (rating > 5)", () =>
+      db.collection("reviews").insertOne({
         product_id: "PROD001",
         customer_id: "CUST001",
         rating: 10, // Invalid: > 5
         created_at: new Date(),
-      });
-      console.log("✗ Validation failed: Invalid document was accepted");
-    } catch (error) {
-      console.log("✓ Validation worked: Invalid document rejected");
-      console.log(`  Error: ${error.message}`);
-    }
+      })
+    );
 
-    console.log("\n✓ Validation testing complete!");
+    console.log(
+      failures === 0
+        ? "\n✓ Validation testing complete!"
+        : `\n✗ Validation testing found ${failures} problem(s)`
+    );
   } catch (error) {
+    failures++;
     console.error("\nError during validation testing:", error);
   } finally {
     if (client) {
       await client.close();
     }
   }
+
+  return failures;
 }
 
 // Run if executed directly
@@ -668,12 +702,18 @@ if (require.main === module) {
 
   const args = process.argv.slice(2);
 
+  const fail = (error) => {
+    console.error(error);
+    process.exit(1);
+  };
+
   if (args.includes("--test")) {
     applyValidationSchemas()
       .then(() => testValidation())
-      .catch(console.error);
+      .then((failures) => process.exit(failures === 0 ? 0 : 1))
+      .catch(fail);
   } else {
-    applyValidationSchemas().catch(console.error);
+    applyValidationSchemas().catch(fail);
   }
 }
 

@@ -39,6 +39,8 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+coverage/
+.nyc_output/
 settings.local.json
 
 # Database files

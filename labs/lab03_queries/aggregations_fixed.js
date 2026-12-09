@@ -431,6 +431,7 @@ async function runAggregations() {
     console.log("========================================\n");
   } catch (error) {
     console.error("Error running aggregations:", error);
+    process.exitCode = 1;
   } finally {
     await client.close();
     console.log("Disconnected from MongoDB");
@@ -438,4 +439,7 @@ async function runAggregations() {
 }
 
 // Run the aggregations
-runAggregations().catch(console.error);
+runAggregations().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
