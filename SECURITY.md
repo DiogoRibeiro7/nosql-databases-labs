@@ -8,7 +8,7 @@ We currently maintain the latest `main` branch. Historical tags or archived lab 
 
 ## Reporting a Vulnerability
 
-1. **Email** `diogo.ribeiro@ua.pt` with the subject line `nosql-databases-labs vulnerability`.
+1. **Email** `dfr@esmad.ipp.pt` with the subject line `nosql-databases-labs vulnerability`.
 2. Include:
    - A clear description of the issue and potential impact.
    - Steps to reproduce or proof of concept (screenshots, scripts, data samples).

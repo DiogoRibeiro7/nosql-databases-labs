@@ -536,5 +536,3 @@ LOG_LEVEL=info
 ---
 
 _Remember: The setup process is a one-time investment. Once complete, you'll have a powerful MongoDB learning environment!_
-
-_Last Updated: December 2024_

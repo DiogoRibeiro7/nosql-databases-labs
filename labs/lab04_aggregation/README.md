@@ -272,7 +272,7 @@ Inside `labs/lab04_aggregation/`, you should have:
 - Optional: `dashboard_queries.js` – Pre-built queries for a dashboard
 
 Follow the submission guidelines in
-[`instructions/submission_guide.md`](../../instructions/submission_guide.md).
+[`group-work/instructions/submission_guide.md`](../../group-work/instructions/submission_guide.md).
 
 ---
 

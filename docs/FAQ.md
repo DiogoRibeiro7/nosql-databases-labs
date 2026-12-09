@@ -519,5 +519,3 @@ db.collection.aggregate([{ $indexStats: {} }]);
 ---
 
 _Can't find your answer? Open an issue on GitHub or ask during office hours!_
-
-_Last Updated: December 2024_

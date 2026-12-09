@@ -739,11 +739,13 @@ Usage:
 
 Commands:
   grade <group> <assignment> <path>  Grade a submission
+  all [assignment]                   Grade every group folder (default assignment: project)
   report                             Generate grading report
   rubric                             Show grading rubric
 
 Examples:
   node auto_grader.js grade group_01 lab01 ./group-work/group_01
+  node auto_grader.js all
   node auto_grader.js report
     `);
     return;
@@ -769,6 +771,23 @@ Examples:
       Object.entries(grade.scores).forEach(([category, score]) => {
         console.log(`  ${category}: ${score.percentage}%`);
       });
+      break;
+    }
+
+    case "all": {
+      const assignment = args[1] || "project";
+      const root = path.join("group-work");
+      const groups = fs
+        .readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && /^group_\d+$/i.test(entry.name))
+        .map((entry) => entry.name)
+        .sort();
+
+      for (const group of groups) {
+        const grade = await grader.gradeSubmission(group, assignment, path.join(root, group));
+        console.log(`${group}: ${grade.total_score}/100 (${grade.grade_letter})`);
+      }
+      console.log(`\nGraded ${groups.length} group(s). Run "report" to write GRADING_REPORT.md.`);
       break;
     }
 

@@ -176,7 +176,7 @@ Inside `labs/lab01_intro/`, you should have at least:
   - Any issues you encountered and how you solved them.
 
 Follow the general submission workflow in
-[`instructions/submission_guide.md`](../../instructions/submission_guide.md).
+[`group-work/instructions/submission_guide.md`](../../group-work/instructions/submission_guide.md).
 
 ---
 

@@ -302,5 +302,3 @@ Understanding these concepts prepares you for effective MongoDB development and 
 
 - [Lab 01: Introduction to MongoDB](../../labs/lab01_intro/README.md)
 - [Theory Primer: Data Modeling Tradeoffs](02_data_modeling_tradeoffs.md)
-
-_Last Updated: December 2024_

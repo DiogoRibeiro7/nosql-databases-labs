@@ -279,7 +279,7 @@ Inside `labs/lab03_queries/`, you should have:
 - Optional: Screenshots of explain plans or performance graphs
 
 Follow the general submission workflow in
-[`instructions/submission_guide.md`](../../instructions/submission_guide.md).
+[`group-work/instructions/submission_guide.md`](../../group-work/instructions/submission_guide.md).
 
 ---
 

@@ -110,4 +110,4 @@ Thank you for contributing and helping your peers learn NoSQL databases!
 
 ## 8. Code of Conduct
 
-All contributors must follow `CODE_OF_CONDUCT.md`. Report violations confidentially to **diogo.ribeiro@ua.pt**.
+All contributors must follow `CODE_OF_CONDUCT.md`. Report violations confidentially to **dfr@esmad.ipp.pt**.
