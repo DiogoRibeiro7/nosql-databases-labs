@@ -110,7 +110,7 @@ Multiple GitHub Actions workflows keep the repository healthy:
 - `.github/workflows/docs-lint.yml`: markdownlint and relative-link checks for every README/guide update.
 - `.github/workflows/security-scans.yml`: GitHub CodeQL analysis and a `yarn audit` gate.
 - `.github/workflows/release.yml`: manual release (version bump, CHANGELOG entry, tag, GitHub release).
-- `.github/workflows/version-preview.yml` and `version-check.yml`: preview the next version on pull requests and require a bump on release PRs into `main`.
+- `.github/workflows/version-preview.yml`: comments on each pull request with the version bump its title and commits would cause. The release workflow does the bump itself.
 
 Review these workflow files if you need to add additional suites.
 
