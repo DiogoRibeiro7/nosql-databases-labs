@@ -69,17 +69,13 @@ const customerWithEmbeddedOrders_BAD = {
 
       // Embedding items is fine because items per order are usually bounded,
       // and they are always read with the order.
-      items: [
-        /* ... */
-      ],
+      items: [/* ... */],
     },
     {
       order_id: "ORD002",
       order_date: new Date("2024-01-20"),
       total_amount: 149.99,
-      items: [
-        /* ... */
-      ],
+      items: [/* ... */],
     },
     // This array could grow to thousands of orders!
   ],

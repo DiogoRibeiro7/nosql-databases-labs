@@ -28,13 +28,7 @@
     "test:lab04": "node scripts/run_lab_tests.js --lab=lab04",
     "test:lab05": "node scripts/run_lab_tests.js --lab=lab05",
     "test:coverage": "c8 yarn test:labs",
-    "help": "node scripts/help.js",
-    "version:bump": "node scripts/bump-version.js",
-    "version:major": "node scripts/bump-version.js major",
-    "version:minor": "node scripts/bump-version.js minor",
-    "version:patch": "node scripts/bump-version.js patch",
-    "release": "node scripts/bump-version.js",
-    "changelog": "git log --pretty=format:'- %s (%h)' $(git describe --tags --abbrev=0)..HEAD"
+    "help": "node scripts/help.js"
   },
   "repository": {
     "type": "git",
@@ -56,14 +50,14 @@
   "homepage": "https://github.com/DiogoRibeiro7/nosql-databases-labs#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "bson": "^7.1.1",
-    "c8": "^11.0.0",
+    "bson": "^7.3.3",
+    "c8": "^12.0.0",
     "eslint": "^10.1.0",
     "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.4.0",
+    "globals": "^17.12.0",
     "jest-junit": "^16.0.0",
     "markdownlint-cli": "^0.48.0",
-    "prettier": "^3.8.1"
+    "prettier": "^3.9.9"
   },
   "dependencies": {
     "colors": "^1.4.0",

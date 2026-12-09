@@ -3,9 +3,7 @@
 # NoSQL Databases - Practical Labs (`nosql-databases-labs`)
 
 [![CI](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/ci.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/ci.yml)
-[![Quick Node Quality](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/quick-node-quality.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/quick-node-quality.yml)
 [![Dataset Consistency](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/dataset-consistency.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/dataset-consistency.yml)
-[![Lab Artifacts](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/lab-artifacts.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/lab-artifacts.yml)
 [![Security Scans](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/security-scans.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/security-scans.yml)
 [![Lab Scripts](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/labs.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/labs.yml)
 [![Docs Lint](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/diogoribeiro7/nosql-databases-labs/actions/workflows/docs-lint.yml)
