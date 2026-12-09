@@ -10,7 +10,8 @@
     "atlas-search": "node exercises/03_atlas_search/solution.js",
     "vector-search": "node exercises/04_vector_search/solution.js",
     "gridfs": "node exercises/05_gridfs/solution.js",
-    "charts": "node exercises/06_mongodb_charts/solution.js"
+    "charts": "node exercises/06_mongodb_charts/solution.js",
+    "setup": "node setup/initialize_data.js"
   },
   "keywords": [
     "mongodb",
@@ -25,14 +26,10 @@
     "ml"
   ],
   "dependencies": {
-    "mongodb": "^6.3.0",
+    "mongodb": "^7.8.0",
     "dotenv": "^16.3.1"
   },
-  "devDependencies": {
-    "mocha": "^10.2.0",
-    "chai": "^4.3.10"
-  },
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=20.19"
   }
 }

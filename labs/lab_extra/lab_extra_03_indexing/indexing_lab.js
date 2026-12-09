@@ -2,7 +2,10 @@
 const { MongoClient } = require("mongodb");
 
 class IndexingLab {
-  constructor(uri = "mongodb://localhost:27017", dbName = "lab_extra_indexing") {
+  constructor(
+    uri = process.env.MONGODB_URI || "mongodb://localhost:27017",
+    dbName = "lab_extra_indexing"
+  ) {
     this.uri = uri;
     this.dbName = dbName;
     this.client = null;
@@ -78,11 +81,13 @@ class IndexingLab {
   async analyzeQuery(collection, query, projection = {}) {
     const coll = this.db.collection(collection);
 
-    // Get execution stats
-    const explanation = await coll.find(query, projection).explain("executionStats");
+    // Get execution stats (the second argument of find() holds options, so the projection goes in it)
+    const explanation = await coll.find(query, { projection }).explain("executionStats");
 
     const stats = explanation.executionStats;
     const stage = stats.executionStages;
+    // The index scan sits below FETCH or PROJECTION stages, so search the whole plan
+    const indexName = this.findIndexName(stage);
 
     const analysis = {
       query: query,
@@ -91,13 +96,25 @@ class IndexingLab {
       totalKeysExamined: stats.totalKeysExamined,
       nReturned: stats.nReturned,
       stage: stage.stage,
-      indexUsed: stage.indexName || "NONE",
+      indexUsed: indexName || "NONE",
       isIndexOnly: stage.stage === "PROJECTION_COVERED",
       efficiency: this.calculateEfficiency(stats),
       recommendation: this.getRecommendation(stats, stage),
     };
 
     return analysis;
+  }
+
+  // Name of the first index used anywhere in an execution plan, or null for a collection scan
+  findIndexName(stage) {
+    if (!stage) return null;
+    if (stage.indexName) return stage.indexName;
+    const children = [stage.inputStage, ...(stage.inputStages || [])];
+    for (const child of children) {
+      const name = this.findIndexName(child);
+      if (name) return name;
+    }
+    return null;
   }
 
   // Calculate query efficiency
@@ -312,7 +329,7 @@ class IndexingLab {
             $text: { $search: term },
           },
           {
-            score: { $meta: "textScore" },
+            projection: { score: { $meta: "textScore" } },
           }
         )
         .sort({
@@ -411,11 +428,14 @@ class PerformanceTester {
     this.db = db;
   }
 
-  // Generate test data
-  async generateTestData() {
+  // Generate test data. scale shrinks or grows every collection (1 = 100,000 users,
+  // 50,000 articles and 10,000 locations)
+  async generateTestData(scale = 1) {
+    const size = (n) => Math.max(1, Math.round(n * scale));
+
     // Generate users
     const users = [];
-    for (let i = 0; i < 100000; i++) {
+    for (let i = 0; i < size(100000); i++) {
       users.push({
         userId: `USER${i}`,
         username: `user_${i}`,
@@ -435,7 +455,7 @@ class PerformanceTester {
     // Generate articles for text search
     const articles = [];
     const topics = ["mongodb", "indexing", "performance", "database", "nosql", "optimization"];
-    for (let i = 0; i < 50000; i++) {
+    for (let i = 0; i < size(50000); i++) {
       articles.push({
         title: `Article about ${topics[Math.floor(Math.random() * topics.length)]} - ${i}`,
         content:
@@ -452,7 +472,7 @@ class PerformanceTester {
 
     // Generate locations for geospatial
     const locations = [];
-    for (let i = 0; i < 10000; i++) {
+    for (let i = 0; i < size(10000); i++) {
       locations.push({
         name: `Location ${i}`,
         type: ["restaurant", "store", "park", "museum"][Math.floor(Math.random() * 4)],

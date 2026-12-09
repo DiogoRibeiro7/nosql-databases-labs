@@ -1,9 +1,8 @@
 // Extract the generator functions from your main file for testing
 // This is a simplified version - you should import from your actual implementation
 
-import { faker } from "@faker-js/faker";
+import { fakerPT_PT as faker } from "@faker-js/faker";
 
-faker.locale = "pt_PT";
 
 /**
  * Lightweight copy of the real generator used to unit-test data shapes without I/O.
@@ -16,8 +15,8 @@ export function generateUsers (n = 100) {
 
   for (let i = 0; i < n; i++) {
     const user = {
-      _id: faker.datatype.uuid(),
-      username: faker.internet.userName(),
+      _id: faker.string.uuid(),
+      username: faker.internet.username(),
       email: faker.internet.email(),
       profile: {
         firstName: faker.person.firstName(),
@@ -103,7 +102,7 @@ export function generateProducts (n = 500) {
       attributes: {
         color: ["Clothing", "Home & Garden"].includes(category) ? faker.color.human() : null,
         size: category === "Clothing" ? faker.helpers.arrayElement(["S", "M", "L", "XL"]) : null,
-        weight: `${faker.number.float({ min: 0.1, max: 50, precision: 0.01 })} kg`,
+        weight: `${faker.number.float({ min: 0.1, max: 50, fractionDigits: 2 })} kg`,
         dimensions: {
           length: faker.number.int({ min: 10, max: 200 }),
           width: faker.number.int({ min: 10, max: 150 }),
@@ -112,7 +111,7 @@ export function generateProducts (n = 500) {
         },
       },
       ratings: {
-        average: parseFloat(faker.number.float({ min: 1, max: 5, precision: 0.1 })),
+        average: parseFloat(faker.number.float({ min: 1, max: 5, fractionDigits: 1 })),
         count: faker.number.int({ min: 0, max: 5000 }),
       },
       images: faker.helpers.multiple(() => faker.image.url(), {
@@ -163,7 +162,7 @@ export function generateTransactions (users, products, n = 1000) {
     const shipping = parseFloat(faker.commerce.price({ min: 0, max: 20, dec: 2 }));
 
     const transaction = {
-      orderId: faker.datatype.uuid(),
+      orderId: faker.string.uuid(),
       userId: faker.helpers.arrayElement(users)._id,
       status: faker.helpers.arrayElement([
         "pending",
@@ -195,7 +194,7 @@ export function generateTransactions (users, products, n = 1000) {
         trackingNumber: faker.datatype.boolean({ probability: 0.7 })
           ? faker.string.alphanumeric(13).toUpperCase()
           : null,
-        estimatedDelivery: faker.date.future({ years: 0.1 }),
+        estimatedDelivery: faker.date.soon({ days: 36 }),
       },
       totals: {
         subtotal: parseFloat(subtotal.toFixed(2)),
@@ -236,7 +235,7 @@ export function generateLogs (users, n = 5000) {
       userId: faker.datatype.boolean({ probability: 0.8 })
         ? faker.helpers.arrayElement(users)._id
         : null,
-      sessionId: faker.datatype.uuid(),
+      sessionId: faker.string.uuid(),
       message: faker.hacker.phrase(),
       metadata: {
         ip: faker.internet.ipv4(),

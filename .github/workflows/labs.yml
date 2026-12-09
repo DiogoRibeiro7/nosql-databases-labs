@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'labs/**'
+      - 'mongodb-faker-generator/**'
       - 'tests/**'
       - 'scripts/run_lab_tests.js'
       - 'scripts/check_lab_scripts.sh'
@@ -17,6 +18,7 @@ on:
   pull_request:
     paths:
       - 'labs/**'
+      - 'mongodb-faker-generator/**'
       - 'tests/**'
       - 'scripts/run_lab_tests.js'
       - 'scripts/check_lab_scripts.sh'
@@ -126,3 +128,89 @@ jobs:
       - name: mongod logs
         if: failure()
         run: tail -n 40 labs/lab05_replication/logs/*.log || true
+
+  packages:
+    # The folders with their own package.json (the Lab 01 handout, the extra labs, the modern
+    # features lab and the faker generator) install the driver with npm, as students do. Each
+    # one runs its own npm scripts against a replica set (port 27018) or, for sharding, the
+    # cluster that the lab's start_cluster.sh starts (mongos on 27017).
+    name: Lab packages on MongoDB ${{ matrix.mongodb }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mongodb: ['7.0', '8.0']
+    env:
+      MONGODB_URI: mongodb://localhost:27018/?replicaSet=rs0
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install mongod, mongos ${{ matrix.mongodb }} and mongosh
+        run: |
+          # Copy the server binaries out of the official image
+          id=$(docker create mongo:${{ matrix.mongodb }})
+          sudo docker cp "$id":/usr/bin/mongod /usr/local/bin/mongod
+          sudo docker cp "$id":/usr/bin/mongos /usr/local/bin/mongos
+          docker rm "$id"
+          npm install -g mongosh
+          mongod --version | head -n 1
+
+      - name: Start a one-member replica set
+        run: |
+          mkdir -p /tmp/rs0
+          mongod --replSet rs0 --port 27018 --bind_ip localhost --dbpath /tmp/rs0 \
+            --logpath /tmp/rs0.log --fork
+          mongosh --quiet --port 27018 --eval \
+            "rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27018' }] })"
+          until mongosh --quiet --port 27018 --eval 'db.hello().isWritablePrimary' | grep -q true; do
+            sleep 1
+          done
+
+      - name: Start the Lab Extra 02 sharded cluster
+        working-directory: labs/lab_extra/lab_extra_02_sharding
+        run: npm run cluster:start
+
+      - name: Lab 01 handout
+        if: ${{ !cancelled() }}
+        working-directory: labs/lab01_intro/mongo_handout
+        run: npm install && npm start
+
+      - name: Lab Extra 01 transactions
+        if: ${{ !cancelled() }}
+        working-directory: labs/lab_extra/lab_extra_01_transactions
+        run: npm install && npm run setup && npm test
+
+      - name: Lab Extra 02 sharding
+        if: ${{ !cancelled() }}
+        working-directory: labs/lab_extra/lab_extra_02_sharding
+        env:
+          MONGODB_URI: mongodb://localhost:27017
+        run: npm install && npm test
+
+      - name: Lab Extra 03 indexing
+        if: ${{ !cancelled() }}
+        working-directory: labs/lab_extra/lab_extra_03_indexing
+        run: npm install && npm test
+
+      - name: Modern features lab
+        if: ${{ !cancelled() }}
+        working-directory: labs/lab_modern_features
+        run: npm install && npm run setup && npm test
+
+      - name: Faker generator
+        if: ${{ !cancelled() }}
+        working-directory: mongodb-faker-generator
+        run: npm install && npm test
+
+      - name: MongoDB logs
+        if: failure()
+        run: |
+          tail -n 30 /tmp/rs0.log || true
+          tail -n 30 labs/lab_extra/lab_extra_02_sharding/cluster/logs/*.log || true

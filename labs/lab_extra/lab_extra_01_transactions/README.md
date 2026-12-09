@@ -38,15 +38,14 @@ rs.initiate()
 
 ### 1.2 Setup Database
 
-Run the setup script to initialize the database:
+Install the driver and create the sample data (Node.js 20.19 or later):
 
 ```bash
-# Unix/Linux/Mac
-./setup_database.sh
-
-# Windows
-setup_database.bat
+npm install
+npm run setup
 ```
+
+Set `MONGODB_URI` first if your replica set is not on `mongodb://localhost:27017`.
 
 ---
 
@@ -333,17 +332,14 @@ Implement a distributed lock using transactions:
 
 ## 9\. Testing Your Implementation
 
-Run the test suite:
+Run the test suite after `npm run setup`:
 
 ```bash
 npm test
 ```
 
-Individual test files:
-
-- `test_transactions.js` - Basic transaction tests
-- `test_consistency.js` - Consistency pattern tests
-- `test_saga.js` - Saga pattern tests
+`test_transactions.js` covers transfers, orders with inventory, the distributed lock, causal
+reads, the retry logic and the saga. It stops with exit code 1 at the first failed check.
 
 ---
 

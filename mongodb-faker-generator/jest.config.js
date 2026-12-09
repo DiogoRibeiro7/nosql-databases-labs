@@ -1,7 +1,6 @@
 export default {
   testEnvironment: 'node',
   transform: {},
-  extensionsToTreatAsEsm: ['.js'],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1'
   },
@@ -23,6 +22,10 @@ export default {
     }
   },
   coverageReporters: ['text', 'lcov', 'html'],
+  reporters: [
+    'default',
+    ['jest-junit', { outputDirectory: './coverage/junit', outputName: 'jest-results.xml' }]
+  ],
   testTimeout: 30000,
   verbose: true
 };

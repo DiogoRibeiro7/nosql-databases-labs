@@ -9,7 +9,7 @@ describe("MongoDB Integration Tests", () => {
 
   beforeAll(async () => {
     // Connect to MongoDB
-    client = new MongoClient("mongodb://localhost:27017/");
+    client = new MongoClient(process.env.MONGODB_URI || "mongodb://localhost:27017/");
     await client.connect();
     db = client.db(testDbName);
 

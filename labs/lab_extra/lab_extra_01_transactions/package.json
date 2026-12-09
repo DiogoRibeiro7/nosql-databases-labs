@@ -5,11 +5,10 @@
   "main": "transactions.js",
   "scripts": {
     "setup": "node setup_database.js",
-    "test": "node test_transactions.js",
-    "demo": "node demo_transactions.js"
+    "test": "node test_transactions.js"
   },
   "dependencies": {
-    "mongodb": "^5.0.0"
+    "mongodb": "^7.8.0"
   },
   "keywords": [
     "mongodb",
@@ -18,5 +17,8 @@
     "nosql"
   ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.19"
+  }
 }

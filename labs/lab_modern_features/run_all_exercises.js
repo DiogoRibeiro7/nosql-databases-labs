@@ -162,6 +162,7 @@ class ModernFeaturesTestRunner {
     const version = await this.checkMongoDBVersion();
     if (!version) {
       console.error("Cannot proceed without MongoDB connection");
+      process.exitCode = 1;
       return;
     }
 
@@ -229,6 +230,9 @@ class ModernFeaturesTestRunner {
     console.log(`  ✅ Passed: ${passed}`);
     console.log(`  ❌ Failed: ${failed}`);
     console.log(`  ⚠️ Skipped: ${skipped}`);
+    if (failed > 0) {
+      process.exitCode = 1;
+    }
 
     console.log("\nDetailed Results:");
     this.results.forEach((result) => {
