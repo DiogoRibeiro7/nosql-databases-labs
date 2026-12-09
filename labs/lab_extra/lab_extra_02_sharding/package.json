@@ -4,12 +4,12 @@
   "description": "Lab Extra 02 - MongoDB Sharding & Horizontal Scaling",
   "main": "sharding_demo.js",
   "scripts": {
-    "setup": "node setup_sharding.js",
-    "test": "node test_sharding.js",
-    "demo": "node run_demo.js"
+    "cluster:start": "bash start_cluster.sh",
+    "cluster:stop": "bash stop_cluster.sh",
+    "test": "node test_sharding.js"
   },
   "dependencies": {
-    "mongodb": "^5.0.0"
+    "mongodb": "^7.8.0"
   },
   "keywords": [
     "mongodb",
@@ -19,5 +19,8 @@
     "nosql"
   ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.19"
+  }
 }

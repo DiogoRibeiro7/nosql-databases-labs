@@ -16,9 +16,9 @@ By the end of this lab you should be able to:
 ## Prerequisites
 
 - Completion of Labs 1-5
-- MongoDB 5.0+ installed
+- MongoDB 7.0+ and Node.js 20.19+ installed (`npm install` in this folder)
 - Understanding of database indexing concepts
-- Sample dataset loaded (provided in setup)
+- No dataset to load: the test and the benchmark generate their own
 
 ---
 
@@ -516,17 +516,20 @@ Diagnose and fix performance issues:
 
 ## Testing
 
-Run the complete test suite:
+Run the test suite:
 
 ```bash
 npm test
 ```
 
-Individual tests:
+`test_indexing.js` rebuilds the `lab_extra_indexing` database at a tenth of full size
+(`INDEXING_SCALE=0.1`), then checks collection scans, the sample indexes, a compound index,
+text and geospatial queries, index usage statistics and the profiler. It stops with exit code 1
+at the first failed check.
 
-- `test_indexes.js` - Index creation and validation
-- `test_performance.js` - Query performance tests
-- `test_optimization.js` - Optimization verification
+`npm run benchmark` rebuilds the database at full size (100,000 users) and times four queries
+with and without their index. Set `MONGODB_URI` if MongoDB is not on
+`mongodb://localhost:27017`.
 
 ---
 

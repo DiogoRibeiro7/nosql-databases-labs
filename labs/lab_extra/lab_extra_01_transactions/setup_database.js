@@ -1,7 +1,7 @@
 // Setup script for Lab Extra 01 - Transactions
 const { MongoClient } = require("mongodb");
 
-const uri = "mongodb://localhost:27017";
+const uri = process.env.MONGODB_URI || "mongodb://localhost:27017";
 const dbName = "lab_extra_transactions";
 
 async function setupDatabase() {
@@ -76,6 +76,7 @@ async function setupDatabase() {
     console.log("\nDatabase setup completed successfully!");
   } catch (error) {
     console.error("Setup failed:", error);
+    process.exitCode = 1;
   } finally {
     await client.close();
   }

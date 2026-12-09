@@ -121,7 +121,7 @@ async function main() {
 
   try {
     // Establish the client connection using the shared helper above.
-    client = await getMongoClient();
+    client = await getMongoClient(process.env.MONGODB_URI);
 
     // Provide a quick overview of what's accessible on this server.
     const dbNames = await listDatabases(client);

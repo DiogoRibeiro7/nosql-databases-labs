@@ -56,6 +56,18 @@ flowchart TB
 
 ### 2.1 Local Development Setup (Single Machine)
 
+On Linux, macOS or WSL, with `mongod`, `mongos` and `mongosh` on your `PATH`, one command
+starts a config server replica set (port 27019), two shards (27020 and 27021) and a `mongos`
+router on 27017:
+
+```bash
+npm install
+npm run cluster:start   # data and logs go to ./cluster
+npm run cluster:stop    # add -- --clean to delete ./cluster as well
+```
+
+Set `MONGOS_PORT` to put the router on another port. The steps the script runs are:
+
 ```bash
 # Note: This shows the server setup. In production, these would be separate machines
 # mongod = MongoDB server process
@@ -444,17 +456,16 @@ db.orders.find({ customerId: "CUST123" }).explain("executionStats");
 
 ## Testing
 
-Run the test suite:
+Run the test suite against a running cluster:
 
 ```bash
 npm test
 ```
 
-Individual tests:
-
-- `test_sharding.js` - Sharding setup tests
-- `test_distribution.js` - Data distribution tests
-- `test_performance.js` - Query performance tests
+`test_sharding.js` shards `orders` on a hashed `customerId` and `users` on a ranged key, loads
+12,000 documents, then checks the chunk distribution, a targeted and a scatter-gather query and
+the balancer. It stops with exit code 1 at the first failed check. Set `MONGODB_URI` if the
+`mongos` router is not on `mongodb://localhost:27017`.
 
 ---
 

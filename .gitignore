@@ -160,3 +160,9 @@ tests/__data_smoke_tmp__/
 
 # Documentation site output (mkdocs build); its sources are collected into build/
 /site/
+
+# Lab packages install with npm, the root with Yarn: their npm lockfiles stay local
+labs/**/package-lock.json
+mongodb-faker-generator/package-lock.json
+# Data and logs of the Lab Extra 02 sharded cluster (start_cluster.sh)
+labs/lab_extra/lab_extra_02_sharding/cluster/

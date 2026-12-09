@@ -1,8 +1,10 @@
 // Test file for Lab Extra 01 - Transactions
+// Run `npm run setup` first. Any failed check ends the run with exit code 1.
+const assert = require("node:assert/strict");
 const { MongoClient } = require("mongodb");
 const { TransactionManager, OrderSaga } = require("./transactions");
 
-const uri = "mongodb://localhost:27017";
+const uri = process.env.MONGODB_URI || "mongodb://localhost:27017";
 const dbName = "lab_extra_transactions";
 
 async function runTests() {
@@ -16,21 +18,21 @@ async function runTests() {
     console.log("Test 1: Successful Fund Transfer");
     const transfer1 = await manager.transferFunds("ACC001", "ACC002", 100);
     console.log("Result:", transfer1);
-    console.assert(transfer1.success === true, "Transfer should succeed");
+    assert.ok(transfer1.success === true, "Transfer should succeed");
     console.log("✓ Test 1 passed\n");
 
     // Test 2: Insufficient funds transfer
     console.log("Test 2: Insufficient Funds Transfer");
     const transfer2 = await manager.transferFunds("ACC002", "ACC003", 10000);
     console.log("Result:", transfer2);
-    console.assert(transfer2.success === false, "Transfer should fail due to insufficient funds");
+    assert.ok(transfer2.success === false, "Transfer should fail due to insufficient funds");
     console.log("✓ Test 2 passed\n");
 
     // Test 3: Non-existent account
     console.log("Test 3: Transfer to Non-existent Account");
     const transfer3 = await manager.transferFunds("ACC001", "INVALID", 50);
     console.log("Result:", transfer3);
-    console.assert(transfer3.success === false, "Transfer should fail for invalid account");
+    assert.ok(transfer3.success === false, "Transfer should fail for invalid account");
     console.log("✓ Test 3 passed\n");
 
     // Test 4: Process order with inventory
@@ -40,28 +42,28 @@ async function runTests() {
       { productId: "PROD002", quantity: 2 },
     ]);
     console.log("Result:", order1);
-    console.assert(order1.success === true, "Order should be processed successfully");
+    assert.ok(order1.success === true, "Order should be processed successfully");
     console.log("✓ Test 4 passed\n");
 
     // Test 5: Order with insufficient inventory
     console.log("Test 5: Order with Insufficient Inventory");
     const order2 = await manager.processOrder("ACC005", [{ productId: "PROD001", quantity: 1000 }]);
     console.log("Result:", order2);
-    console.assert(order2.success === false, "Order should fail due to insufficient inventory");
+    assert.ok(order2.success === false, "Order should fail due to insufficient inventory");
     console.log("✓ Test 5 passed\n");
 
     // Test 6: Distributed lock
     console.log("Test 6: Distributed Lock");
     const lock1 = await manager.acquireLock("resource1", "owner1", 30);
     console.log("First lock:", lock1);
-    console.assert(lock1.success === true, "First lock should succeed");
+    assert.ok(lock1.success === true, "First lock should succeed");
 
     const lock2 = await manager.acquireLock("resource1", "owner2", 30);
     console.log("Second lock attempt:", lock2);
-    console.assert(lock2.success === false, "Second lock should fail");
+    assert.ok(lock2.success === false, "Second lock should fail");
 
     const released = await manager.releaseLock("resource1", "owner1");
-    console.assert(released === true, "Lock should be released");
+    assert.ok(released === true, "Lock should be released");
     console.log("✓ Test 6 passed\n");
 
     // Test 7: Causal consistency
@@ -69,7 +71,7 @@ async function runTests() {
     const history = await manager.getCausallyConsistentHistory("ACC001");
     console.log("Account:", history.account);
     console.log("Transactions:", history.transactions.length);
-    console.assert(history.account !== null, "Should retrieve account");
+    assert.ok(history.account !== null, "Should retrieve account");
     console.log("✓ Test 7 passed\n");
 
     // Test 8: Retry logic
@@ -86,7 +88,7 @@ async function runTests() {
     });
     console.log("Attempts:", attemptCount);
     console.log("Retry result:", result);
-    console.assert(attemptCount === 3, "Should retry 3 times");
+    assert.ok(attemptCount === 3, "Should retry 3 times");
     console.log("✓ Test 8 passed\n");
 
     // Test 9: Saga pattern
@@ -98,11 +100,13 @@ async function runTests() {
       shipping: { address: "123 Main St", method: "express" },
     });
     console.log("Saga result:", sagaResult);
+    assert.ok(sagaResult.success === true, "Saga should complete");
     console.log("✓ Test 9 passed\n");
 
     console.log("All tests completed successfully!");
   } catch (error) {
     console.error("Test failed:", error);
+    process.exitCode = 1;
   } finally {
     await manager.disconnect();
   }
@@ -126,4 +130,9 @@ async function verifyBalances() {
 }
 
 // Run tests
-runTests().then(() => verifyBalances());
+runTests()
+  .then(() => verifyBalances())
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });

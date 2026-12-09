@@ -2,7 +2,7 @@
 const { MongoClient } = require("mongodb");
 
 class ShardingManager {
-  constructor(mongosUri = "mongodb://localhost:27017") {
+  constructor(mongosUri = process.env.MONGODB_URI || "mongodb://localhost:27017") {
     this.mongosUri = mongosUri;
     this.client = null;
     this.adminDb = null;
@@ -73,35 +73,52 @@ class ShardingManager {
 
   // Get shard distribution for a collection
   async getShardDistribution(dbName, collectionName) {
-    const db = this.client.db(dbName);
-    const collection = db.collection(collectionName);
+    const namespace = `${dbName}.${collectionName}`;
+    const configDb = this.client.db("config");
 
     try {
-      // Get collection stats
-      const stats = await collection.stats();
+      // config.collections lists every sharded collection with its shard key
+      const meta = await configDb.collection("collections").findOne({ _id: namespace });
 
-      if (!stats.sharded) {
+      if (!meta) {
         return { sharded: false, message: "Collection is not sharded" };
       }
 
-      // Get chunk distribution
-      const configDb = this.client.db("config");
+      // Since MongoDB 5.0 chunks point at the collection's UUID, not its namespace
+      const chunkFilter = meta.uuid ? { uuid: meta.uuid } : { ns: namespace };
       const chunks = await configDb
         .collection("chunks")
         .aggregate([
-          { $match: { ns: `${dbName}.${collectionName}` } },
+          { $match: chunkFilter },
           { $group: { _id: "$shard", count: { $sum: 1 } } },
           { $sort: { count: -1 } },
         ])
         .toArray();
 
+      // Through mongos, $collStats returns one document per shard that holds data
+      const perShard = await this.client
+        .db(dbName)
+        .collection(collectionName)
+        .aggregate([{ $collStats: { storageStats: {} } }])
+        .toArray();
+
+      const shards = {};
+      let count = 0;
+      let size = 0;
+      for (const entry of perShard) {
+        shards[entry.shard] = { count: entry.storageStats.count, size: entry.storageStats.size };
+        count += entry.storageStats.count;
+        size += entry.storageStats.size;
+      }
+
       return {
         sharded: true,
-        shards: stats.shards,
+        key: meta.key,
+        shards: shards,
         chunks: chunks,
-        avgObjSize: stats.avgObjSize,
-        totalSize: stats.size,
-        count: stats.count,
+        avgObjSize: count > 0 ? Math.round(size / count) : 0,
+        totalSize: size,
+        count: count,
       };
     } catch (error) {
       console.error("Error getting distribution:", error);
@@ -241,7 +258,7 @@ class ShardingManager {
         totalShards: totalShards.length,
         executionTimeMs: explanation.executionStats.executionTimeMillis,
         totalDocsExamined: explanation.executionStats.totalDocsExamined,
-        totalDocsReturned: explanation.executionStats.totalDocsReturned,
+        nReturned: explanation.executionStats.nReturned,
       };
     } catch (error) {
       return { error: error.message };

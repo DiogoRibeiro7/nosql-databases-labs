@@ -1,7 +1,7 @@
 // Lab Extra 01 - Transaction Implementations
 const { MongoClient } = require("mongodb");
 
-const uri = "mongodb://localhost:27017";
+const uri = process.env.MONGODB_URI || "mongodb://localhost:27017";
 const dbName = "lab_extra_transactions";
 
 class TransactionManager {
@@ -110,15 +110,16 @@ class TransactionManager {
             { session, returnDocument: "after" }
           );
 
-          if (!product.value) {
+          // Driver 6 and later return the document itself (null when nothing matched)
+          if (!product) {
             throw new Error(`Insufficient inventory for ${item.productId}`);
           }
 
-          totalAmount += product.value.price * item.quantity;
+          totalAmount += product.price * item.quantity;
           reservedItems.push({
             productId: item.productId,
             quantity: item.quantity,
-            price: product.value.price,
+            price: product.price,
           });
         }
 
