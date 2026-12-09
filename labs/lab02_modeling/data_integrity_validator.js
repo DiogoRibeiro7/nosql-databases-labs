@@ -213,27 +213,43 @@ async function validateDataConsistency(db) {
   const orders = await db.collection("orders").find().toArray();
   let inconsistentTotals = 0;
 
-  // Check order totals match sum of items
-  orders.forEach((order) => {
-    if (order.items && Array.isArray(order.items)) {
-      const calculatedTotal = order.items.reduce((sum, item) => {
-        return sum + item.quantity * item.unit_price;
-      }, 0);
+  // Check the order arithmetic documented in model.md:
+  //   subtotal = sum(quantity * unit_price), total = subtotal + tax + shipping_cost
+  const money = (value) => (typeof value === "number" ? value : Number(value ?? NaN));
+  const close = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 0.01;
 
-      // Allow for small floating point differences
-      if (Math.abs(order.total_amount - calculatedTotal) > 0.01) {
-        inconsistentTotals++;
-        logResult("fail", "Data Consistency", `Order ${order.order_id} total mismatch`, {
-          stored_total: order.total_amount,
-          calculated_total: calculatedTotal,
-          difference: Math.abs(order.total_amount - calculatedTotal),
-        });
-      }
+  orders.forEach((order) => {
+    if (!Array.isArray(order.items)) return;
+
+    const itemsSum = order.items.reduce(
+      (sum, item) => sum + money(item.quantity) * money(item.unit_price),
+      0
+    );
+    const expectedTotal = money(order.subtotal) + money(order.tax) + money(order.shipping_cost);
+
+    if (!close(money(order.subtotal), itemsSum)) {
+      inconsistentTotals++;
+      logResult("fail", "Data Consistency", `Order ${order.order_id} subtotal mismatch`, {
+        stored_subtotal: order.subtotal,
+        calculated_subtotal: Number(itemsSum.toFixed(2)),
+      });
+    }
+
+    if (!close(money(order.total), expectedTotal)) {
+      inconsistentTotals++;
+      logResult("fail", "Data Consistency", `Order ${order.order_id} total mismatch`, {
+        stored_total: order.total,
+        expected_total: Number(expectedTotal.toFixed(2)),
+      });
     }
   });
 
   if (inconsistentTotals === 0) {
-    logResult("pass", "Data Consistency", "All order totals are consistent with item sums");
+    logResult(
+      "pass",
+      "Data Consistency",
+      "All order subtotals and totals match their items, tax and shipping"
+    );
   }
 
   // Check denormalized product names in orders match current product names
@@ -280,7 +296,7 @@ async function validateRequiredFields(db) {
   const requiredFields = {
     customers: ["customer_id", "name", "email", "address"],
     products: ["product_id", "name", "category", "price", "stock_quantity"],
-    orders: ["order_id", "customer_id", "order_date", "total_amount", "items"],
+    orders: ["order_id", "customer_id", "order_date", "status", "items", "total"],
     reviews: ["product_id", "customer_id", "rating", "created_at"],
   };
 

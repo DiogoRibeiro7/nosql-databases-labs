@@ -2,12 +2,12 @@
  * Lab 04 - Sales Analytics with Aggregation Pipeline (mongosh version)
  *
  * Run this file in mongosh:
- * mongosh lab04_sales --file sales_analytics_mongosh.js
+ * mongosh --file labs/lab04_aggregation/sales_analytics_mongosh.js
  *
  * This script demonstrates complex aggregation pipelines for sales analytics
  */
 
-use("lab04_sales");
+use("lab04_analytics");
 
 print("=".repeat(60));
 print("Lab 04 - MongoDB Aggregation Pipeline: Sales Analytics");

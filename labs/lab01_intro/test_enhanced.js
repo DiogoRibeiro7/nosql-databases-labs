@@ -6,7 +6,7 @@
  */
 
 // Load the test framework
-load("../../tests/test_framework.js");
+load(require("path").join(__dirname, "../../tests/test_framework.js"));
 
 // Create test instance
 const tester = new TestFramework("lab01_student", "customers");

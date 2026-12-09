@@ -2,7 +2,7 @@
 // This file demonstrates fundamental aggregation concepts
 //
 // Run:
-//   mongosh "mongodb://localhost:27017" --file labs/lab04_aggregation/basic_aggregations_mongosh.js
+//   mongosh "mongodb://localhost:27017" --file labs/lab04_aggregation/aggregation_basics_mongosh.js
 
 "use strict";
 

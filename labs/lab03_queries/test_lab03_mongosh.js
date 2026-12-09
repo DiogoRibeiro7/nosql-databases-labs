@@ -16,7 +16,7 @@ use("lab03_movies");
 // Load test framework if available
 let TestFramework;
 try {
-  load("../tests/test_framework.js");
+  load(require("path").join(__dirname, "../../tests/test_framework.js"));
 } catch (e) {
   print(`⚠️  Could not load shared test framework: ${e.message}`);
   // Define inline if not available

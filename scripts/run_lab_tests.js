@@ -14,6 +14,17 @@ const path = require("path");
 const isWindows = process.platform === "win32";
 const projectRoot = path.resolve(__dirname, "..");
 
+// The Lab 03 integrity suite is written for a small slice of sample_mflix (it
+// expects 40-60 movies and compares titles pairwise), so its import is capped.
+// Override any of these from the environment to test against more data.
+const LAB03_TEST_SLICE = {
+  LAB03_LIMIT_MOVIES: "60",
+  LAB03_LIMIT_THEATERS: "15",
+  LAB03_LIMIT_USERS: "20",
+  LAB03_LIMIT_COMMENTS: "100",
+  LAB03_LIMIT_SESSIONS: "60",
+};
+
 const labs = [
   {
     id: "lab01",
@@ -39,7 +50,12 @@ const labs = [
     id: "lab03",
     name: "Lab 03 – Advanced Queries",
     steps: [
-      { title: "Import movie dataset", cmd: "node", args: ["labs/lab03_queries/import_data.js"] },
+      {
+        title: "Import a test slice of the movie dataset",
+        cmd: "node",
+        args: ["labs/lab03_queries/import_data.js"],
+        env: LAB03_TEST_SLICE,
+      },
       {
         title: "Run data integrity tests",
         cmd: "node",
@@ -105,7 +121,7 @@ function runCommand(step, { spawn = spawnSync } = {}) {
     cwd: projectRoot,
     stdio: "inherit",
     shell: isWindows,
-    env: process.env,
+    env: { ...(step.env || {}), ...process.env },
   });
 
   if (result.status !== 0) {

@@ -1,9 +1,9 @@
 // Lab 04 - Advanced Aggregation Pipeline Examples (mongosh)
 // Run with:
-//   mongosh "mongodb://localhost:27017" --file labs/lab04_aggregation/advanced_aggregations.mongosh.js
+//   mongosh "mongodb://localhost:27017" --file labs/lab04_aggregation/aggregation_advanced_mongosh.js
 //
 // Or (inside GH Actions mongo container):
-//   docker exec -i "$MONGO_CID" mongosh --quiet "mongodb://127.0.0.1:27017" < labs/lab04_aggregation/advanced_aggregations_mongosh.js
+//   docker exec -i "$MONGO_CID" mongosh --quiet "mongodb://127.0.0.1:27017" < labs/lab04_aggregation/aggregation_advanced_mongosh.js
 
 "use strict";
 

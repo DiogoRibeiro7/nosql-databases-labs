@@ -56,13 +56,19 @@ async function countNdjson(filePath) {
         JSON.parse(trimmed);
         count += 1;
       } catch (error) {
-        finishError(new Error(`Invalid JSON on line ${lineNumber}: ${error.message}`, { cause: error }));
+        finishError(
+          new Error(`Invalid JSON on line ${lineNumber}: ${error.message}`, { cause: error })
+        );
       }
     });
 
     rl.on("close", finishOk);
-    rl.on("error", (error) => finishError(new Error(`Readline failure: ${error.message}`, { cause: error })));
-    stream.on("error", (error) => finishError(new Error(`Stream failure: ${error.message}`, { cause: error })));
+    rl.on("error", (error) =>
+      finishError(new Error(`Readline failure: ${error.message}`, { cause: error }))
+    );
+    stream.on("error", (error) =>
+      finishError(new Error(`Stream failure: ${error.message}`, { cause: error }))
+    );
   });
 }
 

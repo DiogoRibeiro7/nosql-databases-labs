@@ -9,4 +9,4 @@
  * `queries_mongosh.js` directly.
  */
 
-load("./labs/lab02_modeling/queries_mongosh.js");
+load(require("path").join(__dirname, "queries_mongosh.js"));

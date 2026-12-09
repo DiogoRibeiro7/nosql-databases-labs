@@ -71,6 +71,7 @@ check lab02 "mongosh solutions (from lab dir)" $L msh solutions.js
 check lab02 "mongosh reset" . msh $L/reset_database_mongosh.js
 check lab02 "node import" . node $L/import_data.js
 check lab02 "node test runner" . node $L/run_all_tests.js
+check lab02 "node re-import" . node $L/import_data.js
 check lab02 "node queries" . node $L/queries.js
 check lab02 "node advanced exercises" . node $L/advanced_exercises.js
 check lab02 "node validation schemas" . node $L/validation_schemas.js --test
@@ -85,7 +86,9 @@ check lab03 "mongosh indexes" . msh $L/indexes_mongosh.js
 check lab03 "mongosh aggregations" . msh $L/aggregations_fixed_mongosh.js
 check lab03 "mongosh solutions (from root)" . msh $L/solutions.js
 check lab03 "mongosh solutions (from lab dir)" $L msh solutions.js
-check lab03 "node import" . node $L/import_data.js
+# The Node integrity suite expects a small slice of the data (see scripts/run_lab_tests.js).
+check lab03 "node import (test slice)" . env LAB03_LIMIT_MOVIES=60 LAB03_LIMIT_THEATERS=15 \
+  LAB03_LIMIT_USERS=20 LAB03_LIMIT_COMMENTS=100 LAB03_LIMIT_SESSIONS=60 node $L/import_data.js
 check lab03 "node data integrity tests" . node $L/test_data_integrity.js
 check lab03 "node queries" . node $L/queries.js
 check lab03 "node indexes" . node $L/indexes.js
@@ -97,7 +100,7 @@ L=labs/lab04_aggregation
 check lab04 "mongosh import" . msh $L/import_data_mongosh.js
 check lab04 "mongosh basics" . msh $L/aggregation_basics_mongosh.js
 check lab04 "mongosh advanced" . msh $L/aggregation_advanced_mongosh.js
-check lab04 "mongosh analytics" . msh $L/aggregation_analytics_analytics.js
+check lab04 "mongosh analytics" . msh $L/aggregation_analytics_mongosh.js
 check lab04 "mongosh sales analytics" . msh $L/sales_analytics_mongosh.js
 check lab04 "mongosh sales_analytics.js" . msh $L/sales_analytics.js
 check lab04 "mongosh solutions (from root)" . msh $L/solutions.js
