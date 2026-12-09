@@ -157,3 +157,6 @@ scripts/group_validation_report.json
 # Fixtures written by the unit tests
 tests/__data_smoke_tmp__/
 .coverage
+
+# Documentation site output (mkdocs build); its sources are collected into build/
+/site/

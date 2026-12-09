@@ -1,0 +1,187 @@
+# Documentation site: https://diogoribeiro7.github.io/nosql-databases-labs/
+# The pages live next to the labs they describe; scripts/build_docs_site.py
+# collects them into build/docs-site first:
+#
+#   pip install -r docs/requirements.txt
+#   python scripts/build_docs_site.py && mkdocs serve
+
+site_name: NoSQL Databases Labs
+site_url: https://diogoribeiro7.github.io/nosql-databases-labs/
+site_description: Hands-on MongoDB labs for the NoSQL Databases course
+site_author: Diogo Ribeiro
+copyright: Copyright &copy; Diogo Ribeiro. Released under the MIT License.
+
+repo_url: https://github.com/DiogoRibeiro7/nosql-databases-labs
+repo_name: DiogoRibeiro7/nosql-databases-labs
+edit_uri: ""
+
+docs_dir: build/docs-site
+site_dir: site
+strict: true
+
+theme:
+  name: material
+  language: en
+  icon:
+    logo: material/database-outline
+    repo: fontawesome/brands/github
+  palette:
+    # Dark first, with a toggle to the light scheme
+    - scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/DiogoRibeiro7/nosql-databases-labs
+
+plugins:
+  - search
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Set up your machine: getting-started/setup.md
+      - mongosh: getting-started/mongosh.md
+      - Docker: getting-started/docker.md
+      - Windows: getting-started/windows.md
+      - Troubleshooting: getting-started/troubleshooting.md
+      - FAQ: getting-started/faq.md
+  - Labs:
+      - Lab 01 · Introduction:
+          - labs/lab01/index.md
+          - Basic exercises: labs/lab01/basic-exercises.md
+          - Advanced exercises: labs/lab01/advanced-exercises.md
+          - Notes: labs/lab01/notes.md
+          - Files: labs/lab01/files.md
+      - Lab 02 · Data modelling:
+          - labs/lab02/index.md
+          - Basic exercises: labs/lab02/basic-exercises.md
+          - Advanced exercises: labs/lab02/advanced-exercises.md
+          - Reference model: labs/lab02/model.md
+          - Reference queries: labs/lab02/queries.md
+          - Notes: labs/lab02/notes.md
+          - Testing: labs/lab02/testing.md
+          - Files: labs/lab02/files.md
+      - Lab 03 · Queries and indexes:
+          - labs/lab03/index.md
+          - Basic exercises: labs/lab03/basic-exercises.md
+          - Advanced exercises: labs/lab03/advanced-exercises.md
+          - Notes: labs/lab03/notes.md
+          - Performance: labs/lab03/performance.md
+          - Files: labs/lab03/files.md
+      - Lab 04 · Aggregation:
+          - labs/lab04/index.md
+          - Basic exercises: labs/lab04/basic-exercises.md
+          - Advanced exercises: labs/lab04/advanced-exercises.md
+          - Notes: labs/lab04/notes.md
+          - Files: labs/lab04/files.md
+      - Lab 05 · Replication:
+          - labs/lab05/index.md
+          - Basic exercises: labs/lab05/basic-exercises.md
+          - Advanced exercises: labs/lab05/advanced-exercises.md
+          - Notes: labs/lab05/notes.md
+          - Files: labs/lab05/files.md
+      - Extra labs:
+          - labs/extra/index.md
+          - Transactions: labs/extra/transactions.md
+          - Sharding: labs/extra/sharding.md
+          - Indexing: labs/extra/indexing.md
+          - Files: labs/extra/files.md
+      - Modern features: labs/modern-features/index.md
+  - Course:
+      - Syllabus: course/syllabus.md
+      - Document databases: course/theory/document-databases.md
+      - Data modelling trade-offs: course/theory/data-modeling-tradeoffs.md
+      - Modelling patterns: course/modeling-patterns.md
+      - Query optimisation: course/query-optimization.md
+      - Modern features: course/modern-features.md
+      - Real-world scenarios: course/real-world-scenarios.md
+      - Skills matrix: course/skills-matrix.md
+      - Self-paced paths: course/self-paced-paths.md
+  - Practice:
+      - Crash course: practice/crash-course.md
+      - Shell practice: practice/shell-practice.md
+      - Challenges: practice/challenges.md
+      - Exercises:
+          - Shell drills: practice/exercises/shell-drills.md
+          - Lab 01: practice/exercises/lab01.md
+          - Lab 02: practice/exercises/lab02.md
+          - Lab 03: practice/exercises/lab03.md
+          - Lab 04: practice/exercises/lab04.md
+          - Lab 05: practice/exercises/lab05.md
+          - Extra labs: practice/exercises/lab-extra.md
+          - Modern features: practice/exercises/modern-features.md
+          - Aggregations: practice/exercises/aggregations.md
+          - Movies database: practice/exercises/movies.md
+  - Group project:
+      - group-project/index.md
+      - Guidelines: group-project/guidelines.md
+      - Submission: group-project/submission.md
+      - Project ideas: group-project/project-ideas.md
+      - Commit messages: group-project/commit-messages.md
+  - Data:
+      - data/index.md
+      - Data dictionary: data/dictionary.md
+      - Schemas: data/schemas.md
+  - Instructors:
+      - instructors/index.md
+      - Testing: instructors/testing.md
+      - Adding a lab: instructors/adding-a-lab.md
+      - Lab checklist: instructors/lab-checklist.md
+      - Performance budgets: instructors/performance.md
+  - About:
+      - Contributing: about/contributing.md
+      - Code of conduct: about/code-of-conduct.md
+      - Security: about/security.md
+      - Changelog: about/changelog.md

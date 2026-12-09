@@ -1,0 +1,41 @@
+/* Landing page hero: indigo to cyan, readable in both colour schemes */
+.hero {
+  margin: 0 0 2rem;
+  padding: 3rem 2.5rem;
+  border-radius: 0.8rem;
+  background: linear-gradient(135deg, #283593 0%, #3f51b5 45%, #00acc1 100%);
+  color: #fff;
+}
+
+.hero h1 {
+  margin: 0 0 0.75rem;
+  color: #fff;
+  font-weight: 700;
+}
+
+.hero p {
+  max-width: 42rem;
+  font-size: 1.05rem;
+}
+
+.hero code {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.hero .md-button {
+  margin: 0.5rem 0.5rem 0 0;
+  border-color: #fff;
+  color: #fff;
+}
+
+.hero .md-button--primary {
+  background-color: #fff;
+  color: #283593;
+}
+
+.hero .md-button:hover {
+  background-color: #00e5ff;
+  border-color: #00e5ff;
+  color: #1a237e;
+}
