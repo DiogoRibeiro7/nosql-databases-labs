@@ -9,7 +9,7 @@
     "demo": "node run_demo.js"
   },
   "dependencies": {
-    "mongodb": "^5.0.0"
+    "mongodb": "^7.10.0"
   },
   "keywords": [
     "mongodb",
