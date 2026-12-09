@@ -24,6 +24,9 @@ the full list.
    yarn check:labs     # every mongosh and Node.js script in Labs 01-04 and the crash course
    ```
 
+   Lab 05 starts its own replica set on ports 27017-27019, so stop the standalone server first
+   and run it separately: `yarn check:labs lab05` (it starts, drills and stops the replica set).
+
 2. **Choose the student environment.**
    - *Local install* (default in the lab READMEs): MongoDB Community, mongosh and the Database Tools.
    - *Docker*: `docker compose up -d` starts MongoDB with the sample data, see [DOCKER_SETUP.md](../DOCKER_SETUP.md).

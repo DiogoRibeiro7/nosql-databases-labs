@@ -245,7 +245,7 @@ db.testCollection.insertOne({
 })
 
 // Verify on secondary
-rs.secondaryOk()  // Enable secondary reads
+db.getMongo().setReadPref("secondaryPreferred")  // Enable secondary reads
 db.testCollection.find()
 
 // Check replication lag
@@ -377,15 +377,14 @@ db.system.replset.remove({})
 
 ### 6.2. Can't Read from Secondary
 
-**Problem**: Secondary reads fail with "not master and slaveOk=false" error
+**Problem**: Secondary reads fail with a "not primary and secondaryOk=false" error (older servers say "not master and slaveOk=false")
 
 **Solution**:
 
 ```javascript
 // Method 1: Enable secondary reads in session
-rs.secondaryOk();
-// or
-db.getMongo().setSecondaryOk();
+// (rs.secondaryOk() and setSecondaryOk() are deprecated in mongosh)
+db.getMongo().setReadPref("secondaryPreferred");
 
 // Method 2: Use read preference
 db.collection.find().readPref("secondary");
@@ -797,7 +796,7 @@ cfg.members[3] = {
   host: "localhost:27021",
   priority: 0,
   hidden: true,
-  slaveDelay: 3600, // 1 hour delay
+  secondaryDelaySecs: 3600, // 1 hour delay ("slaveDelay" before MongoDB 5.0)
 };
 rs.reconfig(cfg);
 ```
