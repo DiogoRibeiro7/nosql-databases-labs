@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "docs-site"
 REPO_URL = "https://github.com/DiogoRibeiro7/nosql-databases-labs"
-BRANCH = "develop"
+BRANCH = "main"
 
 # Source file (repository path) -> page in the site. Optional pages are skipped
 # when the file does not exist.

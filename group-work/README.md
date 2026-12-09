@@ -58,7 +58,7 @@ git commit -m "group_05: add lab 01 queries"
 ```
 
 6. **Push** the branch: `git push origin group_05-lab01`.
-7. **Open a Pull Request** from `group_05-lab01` on your fork into the upstream `develop` (the default branch).
+7. **Open a Pull Request** from `group_05-lab01` on your fork into the upstream `main` (the default branch).
 
 ---
 

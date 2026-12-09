@@ -1,6 +1,6 @@
 name: Release and Version Control
 
-# Actions → Release and Version Control → Run workflow (on develop).
+# Actions → Release and Version Control → Run workflow (on main).
 # Bumps package.json, adds the CHANGELOG entry, tags the release on a
 # release/vX.Y.Z branch, publishes the GitHub release and, when the
 # RELEASE_PR_TOKEN secret exists, opens the release PR into main.

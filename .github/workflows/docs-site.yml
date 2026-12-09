@@ -2,11 +2,11 @@ name: Docs Site
 
 # Builds the documentation site with MkDocs Material in strict mode on every
 # pull request that touches Markdown, and publishes it to GitHub Pages from
-# develop: https://diogoribeiro7.github.io/nosql-databases-labs/
+# main: https://diogoribeiro7.github.io/nosql-databases-labs/
 
 on:
   push:
-    branches: [develop]
+    branches: [main]
     paths:
       - '**.md'
       - 'mkdocs.yml'
@@ -54,7 +54,7 @@ jobs:
         run: mkdocs build --strict
 
       - name: Upload the site
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
@@ -62,7 +62,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
