@@ -37,9 +37,9 @@ var clvAnalysis = db.sales
         _id: "$customer_id",
         first_purchase: { $min: "$date" },
         last_purchase: { $max: "$date" },
-        total_spent: { $sum: "$amount" },
+        total_spent: { $sum: "$total_amount" },
         order_count: { $sum: 1 },
-        avg_order_value: { $avg: "$amount" },
+        avg_order_value: { $avg: "$total_amount" },
         products_bought: { $addToSet: "$product_id" },
       },
     },
@@ -121,7 +121,7 @@ var rfmAnalysis = db.sales
         _id: "$customer_id",
         last_purchase: { $max: "$date" },
         frequency: { $sum: 1 },
-        monetary: { $sum: "$amount" },
+        monetary: { $sum: "$total_amount" },
       },
     },
     {
@@ -183,7 +183,7 @@ var cohortAnalysis = db.sales
           customer_id: "$customer_id",
           cohort_month: { $dateToString: { format: "%Y-%m", date: "$date" } },
         },
-        revenue: { $sum: "$amount" },
+        revenue: { $sum: "$total_amount" },
       },
     },
     {
@@ -360,22 +360,24 @@ var seasonalityAnalysis = db.sales
         month: { $month: "$date" },
         dayOfWeek: { $dayOfWeek: "$date" },
         hour: { $hour: "$date" },
-        amount: 1,
+        total_amount: 1,
         quarter: { $ceil: { $divide: [{ $month: "$date" }, 3] } },
       },
     },
     {
       $facet: {
         by_month: [
-          { $group: { _id: "$month", revenue: { $sum: "$amount" }, orders: { $sum: 1 } } },
+          { $group: { _id: "$month", revenue: { $sum: "$total_amount" }, orders: { $sum: 1 } } },
           { $sort: { _id: 1 } },
         ],
         by_quarter: [
-          { $group: { _id: "$quarter", revenue: { $sum: "$amount" }, orders: { $sum: 1 } } },
+          { $group: { _id: "$quarter", revenue: { $sum: "$total_amount" }, orders: { $sum: 1 } } },
           { $sort: { _id: 1 } },
         ],
         by_day_of_week: [
-          { $group: { _id: "$dayOfWeek", revenue: { $sum: "$amount" }, orders: { $sum: 1 } } },
+          {
+            $group: { _id: "$dayOfWeek", revenue: { $sum: "$total_amount" }, orders: { $sum: 1 } },
+          },
           { $sort: { _id: 1 } },
         ],
       },
@@ -402,8 +404,8 @@ var churnAnalysis = db.sales
         _id: "$customer_id",
         last_order_date: { $max: "$date" },
         order_count: { $sum: 1 },
-        avg_order_value: { $avg: "$amount" },
-        total_spent: { $sum: "$amount" },
+        avg_order_value: { $avg: "$total_amount" },
+        total_spent: { $sum: "$total_amount" },
       },
     },
     {
@@ -476,15 +478,15 @@ var profitabilityAnalysis = db.sales
         product_id: 1,
         product_name: "$product.name",
         category: "$product.category",
-        revenue: "$amount",
+        revenue: "$total_amount",
         cost: { $multiply: ["$quantity", "$product.cost"] },
-        profit: { $subtract: ["$amount", { $multiply: ["$quantity", "$product.cost"] }] },
+        profit: { $subtract: ["$total_amount", { $multiply: ["$quantity", "$product.cost"] }] },
         margin: {
           $multiply: [
             {
               $divide: [
-                { $subtract: ["$amount", { $multiply: ["$quantity", "$product.cost"] }] },
-                "$amount",
+                { $subtract: ["$total_amount", { $multiply: ["$quantity", "$product.cost"] }] },
+                "$total_amount",
               ],
             },
             100,

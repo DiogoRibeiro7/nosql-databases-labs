@@ -28,9 +28,9 @@ async function runAnalytics() {
             _id: "$customer_id",
             first_purchase: { $min: "$date" },
             last_purchase: { $max: "$date" },
-            total_spent: { $sum: "$amount" },
+            total_spent: { $sum: "$total_amount" },
             order_count: { $count: {} },
-            avg_order_value: { $avg: "$amount" },
+            avg_order_value: { $avg: "$total_amount" },
             products_bought: { $addToSet: "$product_id" },
           },
         },
@@ -109,7 +109,7 @@ async function runAnalytics() {
             _id: "$customer_id",
             last_purchase: { $max: "$date" },
             frequency: { $count: {} },
-            monetary: { $sum: "$amount" },
+            monetary: { $sum: "$total_amount" },
           },
         },
         {
@@ -167,7 +167,7 @@ async function runAnalytics() {
                 },
               },
             },
-            revenue: { $sum: "$amount" },
+            revenue: { $sum: "$total_amount" },
           },
         },
         {
@@ -351,7 +351,7 @@ async function runAnalytics() {
             month: { $month: "$date" },
             dayOfWeek: { $dayOfWeek: "$date" },
             hour: { $hour: "$date" },
-            amount: 1,
+            total_amount: 1,
             quarter: {
               $ceil: { $divide: [{ $month: "$date" }, 3] },
             },
@@ -363,7 +363,7 @@ async function runAnalytics() {
               {
                 $group: {
                   _id: "$month",
-                  revenue: { $sum: "$amount" },
+                  revenue: { $sum: "$total_amount" },
                   orders: { $count: {} },
                 },
               },
@@ -373,7 +373,7 @@ async function runAnalytics() {
               {
                 $group: {
                   _id: "$quarter",
-                  revenue: { $sum: "$amount" },
+                  revenue: { $sum: "$total_amount" },
                   orders: { $count: {} },
                 },
               },
@@ -383,7 +383,7 @@ async function runAnalytics() {
               {
                 $group: {
                   _id: "$dayOfWeek",
-                  revenue: { $sum: "$amount" },
+                  revenue: { $sum: "$total_amount" },
                   orders: { $count: {} },
                 },
               },
@@ -414,8 +414,8 @@ async function runAnalytics() {
             _id: "$customer_id",
             last_order_date: { $max: "$date" },
             order_count: { $count: {} },
-            avg_order_value: { $avg: "$amount" },
-            total_spent: { $sum: "$amount" },
+            avg_order_value: { $avg: "$total_amount" },
+            total_spent: { $sum: "$total_amount" },
           },
         },
         {
@@ -487,19 +487,19 @@ async function runAnalytics() {
             product_id: 1,
             product_name: "$product.name",
             category: "$product.category",
-            revenue: "$amount",
+            revenue: "$total_amount",
             cost: { $multiply: ["$quantity", "$product.cost"] },
             profit: {
-              $subtract: ["$amount", { $multiply: ["$quantity", "$product.cost"] }],
+              $subtract: ["$total_amount", { $multiply: ["$quantity", "$product.cost"] }],
             },
             margin: {
               $multiply: [
                 {
                   $divide: [
                     {
-                      $subtract: ["$amount", { $multiply: ["$quantity", "$product.cost"] }],
+                      $subtract: ["$total_amount", { $multiply: ["$quantity", "$product.cost"] }],
                     },
-                    "$amount",
+                    "$total_amount",
                   ],
                 },
                 100,

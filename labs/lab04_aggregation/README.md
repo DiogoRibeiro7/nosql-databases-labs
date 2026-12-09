@@ -34,9 +34,9 @@ labs/lab04_aggregation/starter/data/customers.json
 
 This dataset represents:
 
-- **sales**: 1000+ sales transactions with dates, amounts, products, customers
-- **products**: Product catalog with categories, prices, costs, suppliers
-- **customers**: Customer profiles with demographics, segments, lifetime value
+- **sales**: 200 sales transactions from 2023 (`date`, `product_id`, `customer_id`, `quantity`, `price`, `total_amount`, `cost`, `profit`, `category`, `region`)
+- **products**: 30 products with categories, prices, costs, suppliers
+- **customers**: 50 customer profiles with country, segment and lifetime spend (`total_spent`)
 
 ---
 
@@ -342,7 +342,7 @@ db.collection.aggregate([
       year: { $year: "$date" },
       month: { $month: "$date" }
     },
-    total: { $sum: "$amount" }
+    total: { $sum: "$total_amount" }
   }
 }
 ```

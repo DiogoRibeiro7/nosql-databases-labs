@@ -16,6 +16,6 @@ print("\n=== Advanced pipelines ===");
 load(here("aggregation_advanced_mongosh.js"));
 
 print("\n=== Sales analytics ===");
-load(here("sales_analytics_mongosh.js"));
+load(here("sales_analytics.js"));
 
 print("\nLab 04 solutions executed successfully.");

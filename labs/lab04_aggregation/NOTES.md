@@ -75,9 +75,9 @@ db.customers.countDocuments() // Should return 50
       year: { $year: "$date" },
       month: { $month: "$date" }
     },
-    total_revenue: { $sum: "$amount" },
+    total_revenue: { $sum: "$total_amount" },
     total_orders: { $count: {} },
-    avg_order_value: { $avg: "$amount" }
+    avg_order_value: { $avg: "$total_amount" }
   }
 }
 
@@ -88,7 +88,7 @@ db.customers.countDocuments() // Should return 50
       year: { $year: "$date" },
       quarter: { $ceil: { $divide: [{ $month: "$date" }, 3] } }
     },
-    revenue: { $sum: "$amount" }
+    revenue: { $sum: "$total_amount" }
   }
 }
 
@@ -101,7 +101,7 @@ db.customers.countDocuments() // Should return 50
         date: "$date"
       }
     },
-    daily_sales: { $sum: "$amount" }
+    daily_sales: { $sum: "$total_amount" }
   }
 }
 ```
@@ -208,13 +208,13 @@ db.customers.countDocuments() // Should return 50
 // Revenue buckets
 {
   $bucket: {
-    groupBy: "$amount",
+    groupBy: "$total_amount",
     boundaries: [0, 50, 100, 200, 500, 1000],
     default: "Over 1000",
     output: {
       count: { $sum: 1 },
-      total_revenue: { $sum: "$amount" },
-      avg_revenue: { $avg: "$amount" },
+      total_revenue: { $sum: "$total_amount" },
+      avg_revenue: { $avg: "$total_amount" },
       customers: { $addToSet: "$customer_id" }
     }
   }
@@ -344,10 +344,10 @@ db.customers.createIndex({ country: 1 });
 // GOOD: Filter early
 [
   { $match: { date: { $gte: ISODate("2023-01-01") } } },
-  { $group: { _id: "$customer_id", total: { $sum: "$amount" } } },
+  { $group: { _id: "$customer_id", total: { $sum: "$total_amount" } } },
 ][
   // BAD: Filter late
-  ({ $group: { _id: "$customer_id", total: { $sum: "$amount" } } },
+  ({ $group: { _id: "$customer_id", total: { $sum: "$total_amount" } } },
   { $match: { total: { $gte: 100 } } })
 ];
 ```
@@ -373,7 +373,7 @@ db.sales.aggregate(pipeline, {
 // Project only needed fields early
 { $project: {
   date: 1,
-  amount: 1,
+  total_amount: 1,
   customer_id: 1,
   // Exclude unneeded fields
   _id: 0,
@@ -481,7 +481,7 @@ db.createView("monthly_revenue", "sales", [
   {
     $group: {
       _id: { $dateToString: { format: "%Y-%m", date: "$date" } },
-      revenue: { $sum: "$amount" },
+      revenue: { $sum: "$total_amount" },
     },
   },
 ]);
@@ -531,12 +531,12 @@ db.createView("monthly_revenue", "sales", [
 
 ```javascript
 // Standard deviation
-{ $stdDevPop: "$amount" }
-{ $stdDevSamp: "$amount" }
+{ $stdDevPop: "$total_amount" }
+{ $stdDevSamp: "$total_amount" }
 
 // Percentiles (MongoDB 7.0+)
 { $percentile: {
-  input: "$amount",
+  input: "$total_amount",
   p: [0.25, 0.5, 0.75, 0.95],
   method: "approximate"
 }}

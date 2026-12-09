@@ -26,7 +26,7 @@ async function testPerformance() {
       .explain("executionStats")
       .aggregate([
         { $match: { date: { $gte: new Date("2023-01-01") } } },
-        { $group: { _id: "$customer_id", total: { $sum: "$amount" } } },
+        { $group: { _id: "$customer_id", total: { $sum: "$total_amount" } } },
         { $sort: { total: -1 } },
         { $limit: 10 },
       ]);
@@ -101,7 +101,7 @@ async function testPerformance() {
         },
         { $unwind: "$customer" },
         { $match: { "customer.segment": "VIP" } }, // Filter after expensive operations
-        { $group: { _id: null, total: { $sum: "$amount" } } },
+        { $group: { _id: null, total: { $sum: "$total_amount" } } },
       ])
       .toArray();
     const timeBadPipeline = Date.now() - startBadPipeline;
@@ -120,7 +120,7 @@ async function testPerformance() {
       .collection("sales")
       .aggregate([
         { $match: { customer_id: { $in: vipIds } } }, // Filter early
-        { $group: { _id: null, total: { $sum: "$amount" } } },
+        { $group: { _id: null, total: { $sum: "$total_amount" } } },
       ])
       .toArray();
     const timeGoodPipeline = Date.now() - startGoodPipeline;
@@ -154,7 +154,7 @@ async function testPerformance() {
                   product: "$product_id",
                   date: "$date",
                 },
-                total: { $sum: "$amount" },
+                total: { $sum: "$total_amount" },
                 details: { $push: "$$ROOT" }, // This can consume a lot of memory
               },
             },
@@ -185,7 +185,7 @@ async function testPerformance() {
       .collection("sales")
       .aggregate([
         { $limit: 1000 },
-        { $group: { _id: "$customer_id", total: { $sum: "$amount" } } },
+        { $group: { _id: "$customer_id", total: { $sum: "$total_amount" } } },
       ])
       .toArray();
     const timeNoProjection = Date.now() - startNoProjection;
@@ -195,9 +195,9 @@ async function testPerformance() {
     const withProjectionResult = await db
       .collection("sales")
       .aggregate([
-        { $project: { customer_id: 1, amount: 1 } }, // Only keep needed fields
+        { $project: { customer_id: 1, total_amount: 1 } }, // Only keep needed fields
         { $limit: 1000 },
-        { $group: { _id: "$customer_id", total: { $sum: "$amount" } } },
+        { $group: { _id: "$customer_id", total: { $sum: "$total_amount" } } },
       ])
       .toArray();
     const timeWithProjection = Date.now() - startWithProjection;
@@ -282,7 +282,7 @@ async function testPerformance() {
         {
           $group: {
             _id: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
-            revenue: { $sum: "$amount" },
+            revenue: { $sum: "$total_amount" },
             orders: { $count: {} },
           },
         },
@@ -298,7 +298,7 @@ async function testPerformance() {
         {
           $group: {
             _id: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
-            revenue: { $sum: "$amount" },
+            revenue: { $sum: "$total_amount" },
             orders: { $count: {} },
           },
         },
@@ -332,7 +332,7 @@ async function testPerformance() {
       .aggregate(
         [
           { $match: { date: { $gte: new Date("2023-01-01") } } },
-          { $project: { customer_id: 1, amount: 1 } },
+          { $project: { customer_id: 1, total_amount: 1 } },
         ],
         {
           cursor: { batchSize: batchSize },

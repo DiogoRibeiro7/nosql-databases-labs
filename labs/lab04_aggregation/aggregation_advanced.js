@@ -62,7 +62,7 @@ async function runAdvancedAggregations() {
             product_name: "$product_details.name",
             product_category: "$product_details.category",
             quantity: 1,
-            amount: { $round: ["$amount", 2] },
+            amount: { $round: ["$total_amount", 2] },
             profit_margin: { $round: ["$product_details.profit_margin", 2] },
           },
         },
@@ -96,13 +96,13 @@ async function runAdvancedAggregations() {
             sortBy: { date: 1 },
             output: {
               running_total: {
-                $sum: "$amount",
+                $sum: "$total_amount",
                 window: {
                   documents: ["unbounded", "current"],
                 },
               },
               moving_avg_7: {
-                $avg: "$amount",
+                $avg: "$total_amount",
                 window: {
                   documents: [-6, 0],
                 },
@@ -120,7 +120,7 @@ async function runAdvancedAggregations() {
         {
           $project: {
             date: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
-            amount: { $round: ["$amount", 2] },
+            amount: { $round: ["$total_amount", 2] },
             running_total: { $round: ["$running_total", 2] },
             moving_avg_7: { $round: ["$moving_avg_7", 2] },
             rank: 1,
@@ -148,13 +148,13 @@ async function runAdvancedAggregations() {
       .aggregate([
         {
           $bucket: {
-            groupBy: "$amount",
+            groupBy: "$total_amount",
             boundaries: [0, 50, 100, 150, 200, 300, 500],
             default: "Over 500",
             output: {
               count: { $sum: 1 },
-              total_revenue: { $sum: "$amount" },
-              avg_amount: { $avg: "$amount" },
+              total_revenue: { $sum: "$total_amount" },
+              avg_amount: { $avg: "$total_amount" },
               customers: { $addToSet: "$customer_id" },
             },
           },
@@ -266,12 +266,12 @@ async function runAdvancedAggregations() {
         {
           $group: {
             _id: "$product.category",
-            revenue: { $sum: "$amount" },
+            revenue: { $sum: "$total_amount" },
             units_sold: { $sum: "$quantity" },
             unique_customers: { $addToSet: "$customer_id" },
-            avg_order_value: { $avg: "$amount" },
-            min_order: { $min: "$amount" },
-            max_order: { $max: "$amount" },
+            avg_order_value: { $avg: "$total_amount" },
+            min_order: { $min: "$total_amount" },
+            max_order: { $max: "$total_amount" },
             dates: { $addToSet: { $dayOfYear: "$date" } },
           },
         },
@@ -319,7 +319,7 @@ async function runAdvancedAggregations() {
               date: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
               dayOfWeek: { $dayOfWeek: "$date" },
             },
-            revenue: { $sum: "$amount" },
+            revenue: { $sum: "$total_amount" },
             orders: { $count: {} },
           },
         },
@@ -369,7 +369,7 @@ async function runAdvancedAggregations() {
               month: { $month: "$date" },
               customer_id: "$customer_id",
             },
-            monthly_spend: { $sum: "$amount" },
+            monthly_spend: { $sum: "$total_amount" },
             order_count: { $count: {} },
           },
         },
@@ -411,7 +411,7 @@ async function runAdvancedAggregations() {
           $group: {
             _id: "$customer_id",
             products_bought: { $addToSet: "$product_info.name" },
-            total_spent: { $sum: "$amount" },
+            total_spent: { $sum: "$total_amount" },
           },
         },
         {
@@ -450,10 +450,10 @@ async function runAdvancedAggregations() {
         {
           $group: {
             _id: null,
-            total_revenue: { $sum: "$amount" },
+            total_revenue: { $sum: "$total_amount" },
             total_quantity: { $sum: "$quantity" },
             order_count: { $count: {} },
-            all_amounts: { $push: "$amount" },
+            all_amounts: { $push: "$total_amount" },
           },
         },
         {

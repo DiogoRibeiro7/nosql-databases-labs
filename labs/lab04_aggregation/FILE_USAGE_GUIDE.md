@@ -6,10 +6,28 @@ This directory contains JavaScript files that must be run with different tools. 
 
 These files should be run directly in the MongoDB Shell using the `mongosh` command:
 
-- **sales_analytics_mongosh.js** - Sales analytics aggregation pipelines (run in mongosh)
+- **import_data_mongosh.js** - Imports the starter dataset into `lab04_analytics`
 
   ```bash
-  mongosh --file sales_analytics_mongosh.js
+  mongosh --file import_data_mongosh.js
+  ```
+
+- **aggregation_basics_mongosh.js**, **aggregation_advanced_mongosh.js**, **aggregation_analytics_mongosh.js** - The reference pipelines (same content as the Node.js versions below)
+
+  ```bash
+  mongosh --file aggregation_basics_mongosh.js
+  ```
+
+- **sales_analytics.js** - Task 1: your sales analytics pipelines (starts with reference answers)
+
+  ```bash
+  mongosh --file sales_analytics.js
+  ```
+
+- **solutions.js** - Imports the data and runs all of the above
+
+  ```bash
+  mongosh --file solutions.js
   ```
 
 ## Files for Node.js
@@ -38,12 +56,6 @@ These files should be run with Node.js using the `node` command:
 
   ```bash
   node aggregation_performance.js
-  ```
-
-- **sales_analytics.js** - Sales analytics aggregation pipelines using Node.js
-
-  ```bash
-  node sales_analytics.js
   ```
 
 - **import_data.js** - Imports the starter dataset and builds indexes
