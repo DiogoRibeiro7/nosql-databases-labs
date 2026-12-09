@@ -64,5 +64,7 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      # --recursive checks every package in yarn.lock, not only the ones package.json names,
+      # so an advisory in a tool's own dependency (eslint's cross-spawn, for example) fails too
       - name: Run yarn audit
-        run: yarn npm audit --severity high
+        run: yarn npm audit --all --recursive --severity high
