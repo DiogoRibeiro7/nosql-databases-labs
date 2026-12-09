@@ -61,9 +61,9 @@ flowchart TB
 
 ### 2.1. Software Requirements
 
-- MongoDB 6.0+ installed
-- Node.js 16+ installed
-- At least 3GB free disk space
+- MongoDB Community Server 7.0 or 8.0 (`mongod` on your PATH, or set `MONGOD_PATH`)
+- mongosh and Node.js 20+ (`yarn install` at the repository root)
+- About 1 GB of free disk space
 - Basic understanding of MongoDB from previous labs
 
 ### 2.2. Port Requirements
@@ -73,6 +73,21 @@ This lab uses the following ports (ensure they're available):
 - 27017 (Primary)
 - 27018 (Secondary 1)
 - 27019 (Secondary 2)
+- 27020 (the extra member of Task 5.3)
+
+**Stop the MongoDB server from Labs 01-04 first.** It also listens on 27017, and the setup
+script refuses to start while it is running:
+
+| Installed with      | Stop it                                     | Start it again after the lab                 |
+| ------------------- | ------------------------------------------- | -------------------------------------------- |
+| Homebrew (macOS)    | `brew services stop mongodb-community`      | `brew services start mongodb-community`      |
+| systemd (Linux)     | `sudo systemctl stop mongod`                | `sudo systemctl start mongod`                |
+| Windows service     | `net stop MongoDB` (administrator terminal) | `net start MongoDB`                          |
+| Docker Compose      | `docker compose stop`                       | `docker compose start`                       |
+
+On Windows, if `mongod` is not on your PATH, point the scripts at it:
+`set MONGOD_PATH=C:\Program Files\MongoDB\Server\8.0\bin\mongod.exe` (PowerShell:
+`$env:MONGOD_PATH="..."`).
 
 ---
 
@@ -81,23 +96,27 @@ This lab uses the following ports (ensure they're available):
 ### 3.1. Quick Setup
 
 ```bash
-# For Unix/Linux/Mac:
-./setup_replica_set.sh
+cd labs/lab05_replication
+node setup_replica_set.js      # same command on macOS, Linux and Windows
+```
 
-# For Windows:
-setup_replica_set.bat
+When you are done (or want to start over):
 
-# Or using Node.js:
-node setup_replica_set.js
+```bash
+node shutdown_replica_set.js           # stop all members
+node shutdown_replica_set.js --clean   # stop them and delete data/ and logs/
 ```
 
 ### 3.2. What the Setup Does
 
-1. Creates data directories for 3 MongoDB instances
-2. Starts 3 mongod processes on different ports
-3. Configures them as a replica set
+1. Checks that ports 27017-27019 are free (or already run this replica set)
+2. Starts 3 mongod processes in the background, with data in `data/node<port>` and logs in `logs/`
+3. Configures them as the replica set `lab05-rs` and waits for a primary
 4. Loads sample data for testing
 5. Verifies the replica set is working
+
+Running it again is safe: it reuses the members that are running and starts the missing ones,
+which is also how you bring back a member you stopped during the tasks.
 
 ---
 
@@ -122,7 +141,7 @@ rs.status()
 rs.conf()
 
 // Check who is primary
-rs.isMaster()
+db.hello()
 ```
 
 #### 1.2. Insert Data and Verify Replication
@@ -140,7 +159,7 @@ db.test_collection.insertOne({
 // Connect to secondary (port 27018)
 mongosh --port 27018
 use lab05_replication
-rs.secondaryOk() // Allow reads on secondary
+db.getMongo().setReadPref("secondaryPreferred") // Allow reads on a secondary
 db.test_collection.find()
 ```
 
@@ -167,9 +186,12 @@ Understand these modes:
 
 Compare read performance with different preferences:
 
-```javascript
-node benchmark_reads.js
+```bash
+node benchmark_reads.js            # 200 queries per read preference
+node benchmark_reads.js --queries=1000
 ```
+
+It prints the average and 95th-percentile latency and which member answered under each mode.
 
 ### Task 3: Write Concerns
 
@@ -177,8 +199,8 @@ node benchmark_reads.js
 
 Experiment with write concern levels:
 
-```javascript
-// Run write concern examples
+```bash
+# Run write concern examples
 node write_concerns.js
 ```
 
@@ -188,20 +210,23 @@ Understand these options:
 - `w: "majority"`: Acknowledged by majority of replica set
 - `w: 3`: Acknowledged by specific number of members
 - `j: true`: Written to journal
-- `wtimeout: 5000`: Timeout in milliseconds
+- `wtimeoutMS: 5000`: Timeout in milliseconds
 
 #### 3.2. Measure Write Performance vs. Durability
 
-```javascript
-node benchmark_writes.js
+```bash
+node benchmark_writes.js           # 200 inserts per write concern
 ```
+
+Run it again after stopping one secondary (`mongosh --port 27019 --eval "db.shutdownServer()"`)
+and compare: `w: "majority"` still works, waiting for every member does not.
 
 ### Task 4: Failover Simulation
 
 #### 4.1. Simulate Primary Failure
 
-```javascript
-// Run the failover simulation
+```bash
+# Run the failover simulation
 node simulate_failover.js
 ```
 
@@ -211,6 +236,7 @@ This script will:
 2. Watch the election process
 3. Verify a new primary is elected
 4. Show the application continues working
+5. Ask whether to restart the stopped member (`--restart` / `--no-restart` skip the question)
 
 #### 4.2. Manual Failover
 
@@ -251,10 +277,17 @@ rs.printReplicationInfo()
 
 #### 5.3. Add a New Member
 
-```javascript
-// Add a fourth member to the replica set
+```bash
+# Start a mongod on 27020 and add it to the replica set
 node add_member.js --port 27020
+
+# Remove it again and stop it
+node add_member.js --port 27020 --remove
 ```
+
+Watch the new member go through `STARTUP2` (initial sync) before it becomes `SECONDARY`. It
+joins with `priority: 0` and `votes: 0`: why would a fourth voting member not make the set
+any more available?
 
 ### Task 6: Advanced Scenarios
 
@@ -262,25 +295,40 @@ node add_member.js --port 27020
 
 Create a secondary with a 5-minute delay (useful for recovery from mistakes):
 
-```javascript
-node configure_delayed_secondary.js
+```bash
+node configure_delayed_secondary.js                 # localhost:27019, 300 seconds
+node configure_delayed_secondary.js --delay=60      # another delay
+node configure_delayed_secondary.js --reset         # make it a normal secondary again
 ```
+
+The member gets `priority: 0`, `hidden: true` and `secondaryDelaySecs`. The script writes a
+document and shows that the delayed member does not have it yet.
 
 #### 6.2. Configure Priority for Election
 
 Set election priorities to control which member becomes primary:
 
-```javascript
-node configure_priorities.js
+```bash
+node configure_priorities.js                         # make localhost:27018 the preferred primary
+node configure_priorities.js --prefer=localhost:27019
+node configure_priorities.js --reset                 # back to 2 / 1 / 1
 ```
+
+The script times the "priority takeover": the higher-priority secondary calls an election as
+soon as it has caught up.
 
 #### 6.3. Test Network Partitions
 
 Simulate network partition (split-brain scenario):
 
-```javascript
+```bash
 node simulate_network_partition.js
 ```
+
+On one machine the network between processes cannot be cut, so the script stops both
+secondaries: the primary is then alone on the minority side of a "partition". Watch it step down
+and refuse writes, then see the secondaries come back and a new election happen. Explain why this
+behaviour prevents two primaries from accepting writes at the same time.
 
 ---
 
@@ -298,13 +346,13 @@ Document your design in `solution/ha_design.md`.
 
 ### Exercise 2: Implement Application Resilience
 
-Modify the provided application to:
+Write a small Node.js application (start from `read_preferences.js` or `write_concerns.js`) that does three things:
 
 1. Handle primary failures gracefully
 2. Retry failed writes
 3. Route reads based on consistency requirements
 
-Complete the code in `solution/resilient_app.js`.
+Save it as `solution/resilient_app.js` and test it while `simulate_failover.js` runs.
 
 ### Exercise 3: Backup Strategy
 
@@ -354,8 +402,14 @@ If you can repeat these steps without referencing the instructions, you've inter
    - Check data directory permissions
 
 2. **Can't read from secondary**
-   - Run `rs.secondaryOk()` on the secondary
+   - In mongosh, run `db.getMongo().setReadPref("secondaryPreferred")`
    - Check read preference settings
+
+5. **Setup says port 27017 is already used**
+   - The standalone server from Labs 01-04 is still running: stop it (see section 2.2)
+
+6. **`Could not run "mongod"`**
+   - Add MongoDB's `bin` folder to PATH or set `MONGOD_PATH` (see section 2.2)
 
 3. **Elections taking too long**
    - Check network latency
@@ -374,7 +428,7 @@ If you can repeat these steps without referencing the instructions, you've inter
 rs.status();
 
 // Check replication lag
-rs.printSlaveReplicationInfo();
+rs.printSecondaryReplicationInfo();
 
 // Force reconfiguration
 rs.reconfig(cfg, { force: true });
@@ -387,11 +441,11 @@ db.adminCommand({ connPoolStats: 1 });
 
 ## 9. Additional Resources
 
-- [MongoDB Replication Documentation](https://docs.mongodb.com/manual/replication/)
-- [Replica Set Elections](https://docs.mongodb.com/manual/core/replica-set-elections/)
-- [Read Preference](https://docs.mongodb.com/manual/core/read-preference/)
-- [Write Concern](https://docs.mongodb.com/manual/reference/write-concern/)
-- [Oplog Size](https://docs.mongodb.com/manual/core/replica-set-oplog/)
+- [MongoDB Replication Documentation](https://www.mongodb.com/docs/manual/replication/)
+- [Replica Set Elections](https://www.mongodb.com/docs/manual/core/replica-set-elections/)
+- [Read Preference](https://www.mongodb.com/docs/manual/core/read-preference/)
+- [Write Concern](https://www.mongodb.com/docs/manual/reference/write-concern/)
+- [Oplog Size](https://www.mongodb.com/docs/manual/core/replica-set-oplog/)
 
 ---
 

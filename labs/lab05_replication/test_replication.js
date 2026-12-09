@@ -133,12 +133,11 @@ class ReplicationTester {
         `mongodb://localhost:27018/?directConnection=true&readPreference=secondary`
       );
 
+      // readPreference=secondary in the URI is what allows the read; there is no
+      // server command for it (rs.secondaryOk() was a shell helper)
       await secondaryClient.connect();
       const db = secondaryClient.db("lab05_test");
       const collection = db.collection("test_collection");
-
-      // Enable reading from secondary
-      await secondaryClient.db("admin").command({ setSecondaryOk: 1 });
 
       const count = await collection.countDocuments();
       console.log(`  Documents readable from secondary: ${count}`);

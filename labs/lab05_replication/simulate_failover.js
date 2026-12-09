@@ -76,9 +76,9 @@ class FailoverSimulator {
 
       try {
         const admin = client.db("admin");
-        const isMasterResult = await admin.command({ isMaster: 1 });
+        const isMasterResult = await admin.command({ hello: 1 });
 
-        if (isMasterResult.ismaster) {
+        if (isMasterResult.isWritablePrimary) {
           status.primary = port;
         } else if (isMasterResult.secondary) {
           status.secondaries.push(port);

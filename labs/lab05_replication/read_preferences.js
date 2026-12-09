@@ -50,7 +50,7 @@ class ReadPreferenceDemo {
       return {
         host: serverStatus.host || hostInfo.system?.hostname || "unknown",
         port: serverStatus.port || "unknown",
-        isPrimary: serverStatus.repl?.ismaster || false,
+        isPrimary: serverStatus.repl?.isWritablePrimary ?? serverStatus.repl?.ismaster ?? false,
         state: serverStatus.repl?.myState || "unknown",
         os: hostInfo.os?.type || hostInfo.os?.name || "unknown",
       };

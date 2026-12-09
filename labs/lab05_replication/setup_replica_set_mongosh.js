@@ -76,7 +76,7 @@ print("");
 print("rs.status()");
 print("");
 print("// Check if primary is elected:");
-print("rs.isMaster()");
+print("db.hello()");
 
 print("\n" + "=".repeat(60));
 print("Step 4: Create Test Data");
@@ -102,7 +102,7 @@ print("\n// Connect to secondary (new terminal):");
 print("mongosh --port 27018");
 print("");
 print("// Enable reading from secondary:");
-print("rs.secondaryOk()");
+print('db.getMongo().setReadPref("secondaryPreferred")');
 print("");
 print("// Verify data replicated:");
 print("use('lab05_test')");
@@ -115,8 +115,8 @@ print("-".repeat(40));
 const commands = [
   { cmd: "rs.status()", desc: "Check replica set status" },
   { cmd: "rs.conf()", desc: "View replica set configuration" },
-  { cmd: "rs.isMaster()", desc: "Check if current node is primary" },
-  { cmd: "rs.secondaryOk()", desc: "Allow reads on secondary" },
+  { cmd: "db.hello()", desc: "Check if current node is primary" },
+  { cmd: 'db.getMongo().setReadPref("secondaryPreferred")', desc: "Allow reads on secondary" },
   { cmd: "rs.stepDown()", desc: "Force primary to step down" },
   { cmd: "rs.freeze(60)", desc: "Prevent node from becoming primary for 60 seconds" },
   { cmd: "rs.add('localhost:27020')", desc: "Add new member to replica set" },
@@ -146,7 +146,7 @@ print("rs.status()");
 print("");
 print("// Step 4: Verify new primary");
 print("// Connect to another node and check:");
-print("rs.isMaster()");
+print("db.hello()");
 
 print("\n" + "=".repeat(60));
 print("Cleanup Instructions");

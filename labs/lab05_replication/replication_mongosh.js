@@ -104,7 +104,9 @@ const firstOp = oplog.find().sort({ $natural: 1 }).limit(1).toArray()[0];
 const lastOp = oplog.find().sort({ $natural: -1 }).limit(1).toArray()[0];
 
 if (firstOp && lastOp) {
-  const oplogWindow = lastOp.ts.getTime() - firstOp.ts.getTime();
+  // A BSON Timestamp holds seconds since the epoch in its high 32 bits
+  // (the legacy mongo shell's ts.getTime() does not exist in mongosh)
+  const oplogWindow = lastOp.ts.getHighBits() - firstOp.ts.getHighBits();
   print(`\nOplog Window:`);
   print(`  First Operation: ${firstOp.ts}`);
   print(`  Last Operation: ${lastOp.ts}`);
@@ -201,12 +203,12 @@ print("-".repeat(40));
 print("\nCommon maintenance tasks:");
 
 // Check if this is primary
-const isMaster = db.isMaster();
-if (isMaster.ismaster) {
+const hello = db.hello();
+if (hello.isWritablePrimary) {
   print("\n✓ Connected to PRIMARY - Can perform write operations");
 } else {
   print("\n⚠ Connected to SECONDARY - Read-only mode");
-  print("  To allow reads: rs.secondaryOk()");
+  print('  To allow reads: db.getMongo().setReadPref("secondaryPreferred")');
 }
 
 print("\nMaintenance Commands:");
@@ -286,7 +288,7 @@ sleep(1000);
 print("\nVerifying replication to secondaries:");
 
 // Enable secondary reads
-rs.secondaryOk();
+db.getMongo().setReadPref("secondaryPreferred");
 
 const foundDoc = db.replication_test.findOne({ _id: testDoc._id });
 if (foundDoc) {
