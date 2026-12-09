@@ -29,6 +29,9 @@ async function cleanup() {
   await fs.rm(tmpDir, { recursive: true, force: true });
 }
 
+// Leave no fixtures behind for git to pick up
+test.after(cleanup);
+
 test("countJsonArray counts items and rejects invalid input", async () => {
   await cleanup();
   const jsonPath = await writeFile("array.json", JSON.stringify([{ a: 1 }, { b: 2 }]));

@@ -104,13 +104,13 @@ when one does, its tests must pass. `yarn check:labs lab05` runs every Lab 05 sc
 
 Multiple GitHub Actions workflows keep the repository healthy:
 
-- `.github/workflows/ci.yml`: full pipeline with Python quality gates, MongoDB lab tests, benchmarks, and submission validators.
-- `.github/workflows/quick-node-quality.yml`: Yarn-powered lint matrix plus format/data smoke checks for JS-heavy diffs.
-- `.github/workflows/dataset-consistency.yml`: scheduled/nightly dataset validation plus automatic runs when files under `data/` change.
-- `.github/workflows/docs-lint.yml`: markdownlint enforcement for every README/guide update (runs nightly as well).
-- `.github/workflows/mongo-compat.yml`: nightly matrix that replays `yarn test:labs` against MongoDB 6.0 and 7.0 containers.
-- `.github/workflows/security-scans.yml`: combines GitHub CodeQL analysis with a `yarn audit` gate.
-- `.github/workflows/aggregation-artifacts.yml`: spins up MongoDB, runs Lab 04 aggregation tests with coverage, and publishes the resulting artifact on every PR touching that lab.
+- `.github/workflows/labs.yml` (*Lab Scripts*): `yarn test:labs` with coverage and every Lab 01-04 script on MongoDB 7.0 and 8.0, plus a job that starts the Lab 05 replica set and runs all its scripts. Runs on pull requests that touch labs, on `develop`/`main` and weekly.
+- `.github/workflows/ci.yml`: lint, formatting, dataset smoke and unit tests, the Python faker generator tests, informational benchmarks and the group submission checks.
+- `.github/workflows/dataset-consistency.yml`: scheduled dataset validation plus runs when files under `data/` change.
+- `.github/workflows/docs-lint.yml`: markdownlint and relative-link checks for every README/guide update.
+- `.github/workflows/security-scans.yml`: GitHub CodeQL analysis and a `yarn audit` gate.
+- `.github/workflows/release.yml`: manual release (version bump, CHANGELOG entry, tag, GitHub release).
+- `.github/workflows/version-preview.yml` and `version-check.yml`: preview the next version on pull requests and require a bump on release PRs into `main`.
 
 Review these workflow files if you need to add additional suites.
 

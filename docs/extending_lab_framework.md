@@ -115,9 +115,9 @@ Reference the entry from your lab README so students know where the targets live
 ## 7. Update Repository Metadata
 
 1. **README** – Mention the new lab in the “Working on Labs” section.
-2. **IMPROVEMENTS.md** – If the lab fulfills a roadmap item, mark it `[x]`.
-3. **syllabus.md** – Add the lab to the schedule if applicable.
-4. **instructions/submission_guide.md** – Note any new file types or screenshots you expect.
+2. **syllabus.md** – Add the lab to the schedule if applicable.
+3. **group-work/instructions/submission_guide.md** – Note any new file types or screenshots you expect.
+4. **CI** – Add the lab's scripts to `scripts/check_lab_scripts.sh` and its tests to `scripts/run_lab_tests.js`.
 
 ---
 
