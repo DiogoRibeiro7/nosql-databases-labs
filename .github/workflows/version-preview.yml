@@ -19,12 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
 
@@ -37,9 +37,13 @@ jobs:
 
       - name: Analyze commits for version bump
         id: analyze
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          # Get all commit messages in the PR
-          COMMITS=$(git log --format=%B origin/${{ github.base_ref }}..HEAD 2>/dev/null || echo "")
+          # A squash merge turns the PR title into the commit the release reads,
+          # so the title counts as well as the commits in the PR
+          COMMITS=$(printf '%s\n' "$PR_TITLE"; git log --format=%B "origin/$BASE_REF..HEAD" 2>/dev/null || true)
 
           # Determine version bump based on conventional commits
           if echo "$COMMITS" | grep -q "BREAKING CHANGE\|.*!:"; then
@@ -108,11 +112,15 @@ jobs:
 
             const body = `## 📦 Version Preview
 
-            When this PR is merged to \`${{ github.base_ref }}\`, the version will be bumped:
+            Merging does not change the version. With this PR included, the next release
+            (Actions → Release and Version Control, bump "auto") would be:
 
-            | Current Version | New Version | Bump Type | Reason |
+            | Current Version | Next Version | Bump Type | Reason |
             |----------------|-------------|-----------|---------|
             | \`v${currentVersion}\` | \`v${newVersion}\` | **${bumpType}** | ${reason} |
+
+            With a squash merge the PR title becomes the commit message, so start it with a
+            conventional prefix such as \`feat:\`, \`fix:\` or \`docs:\`.
 
             ### 📝 Conventional Commit Guidelines
 
@@ -124,7 +132,7 @@ jobs:
             - \`deps:\` - Patch version bump (dependency updates)
             - \`perf:\` - Patch version bump (performance improvements)
 
-            *Note: The actual version will be determined by analyzing all commits at merge time.*`;
+            *The release workflow reads every commit since the last tag, so the final bump can be larger.*`;
 
             // Find existing comment
             const { data: comments } = await github.rest.issues.listComments({
