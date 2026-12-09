@@ -5,7 +5,27 @@ name: Lab Scripts
 
 on:
   push:
+    branches: [main, develop]
+    paths:
+      - 'labs/**'
+      - 'tests/**'
+      - 'scripts/run_lab_tests.js'
+      - 'scripts/check_lab_scripts.sh'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.github/workflows/labs.yml'
   pull_request:
+    paths:
+      - 'labs/**'
+      - 'tests/**'
+      - 'scripts/run_lab_tests.js'
+      - 'scripts/check_lab_scripts.sh'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.github/workflows/labs.yml'
+  schedule:
+    # Weekly, to catch new MongoDB patch releases and mongosh changes
+    - cron: '17 5 * * 1'
   workflow_dispatch:
 
 concurrency:

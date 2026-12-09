@@ -2,7 +2,13 @@ name: Comprehensive CI/CD Pipeline
 
 on:
   push:
+    branches: [main, develop]
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   MONGODB_VERSION: '7.0'
