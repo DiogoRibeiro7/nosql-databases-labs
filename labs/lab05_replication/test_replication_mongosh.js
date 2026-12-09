@@ -160,7 +160,7 @@ runTest("Data replicates to secondaries", () => {
         const secondaryDb = conn.getDB("lab05_test");
 
         // Enable secondary reads
-        conn.setSecondaryOk();
+        conn.setReadPref("secondaryPreferred");
 
         // Try to find the document
         const found = secondaryDb.replication_test.findOne({ _id: testDoc._id });
@@ -257,7 +257,7 @@ runTest("Read preferences work correctly", () => {
     "mongodb://localhost:27017,localhost:27018,localhost:27019/?replicaSet=lab05-rs&readPreference=secondary"
   );
   const secondaryDb = secondaryConn.getDB("lab05_test");
-  secondaryDb.getMongo().setSecondaryOk();
+  secondaryDb.getMongo().setReadPref("secondaryPreferred");
 
   // Wait a bit for replication
   sleep(1000);

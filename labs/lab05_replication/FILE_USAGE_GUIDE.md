@@ -4,7 +4,15 @@ This directory contains JavaScript files that must be run with different tools. 
 
 ## Files for MongoDB Shell (mongosh)
 
-These files should be run directly in the MongoDB Shell using the `mongosh` command:
+These files should be run directly in the MongoDB Shell using the `mongosh` command. Start the
+replica set first (`node setup_replica_set.js`) and connect to the whole set, not to one member:
+
+```bash
+mongosh "mongodb://localhost:27017,localhost:27018,localhost:27019/?replicaSet=lab05-rs" --file replication_mongosh.js
+```
+
+The shorter commands below connect to `localhost:27017` only, which is enough for scripts that
+open their own replica set connections.
 
 - **read_preferences_mongosh.js** - Test read preferences in replica sets (run in mongosh)
 
@@ -80,6 +88,39 @@ These files should be run with Node.js using the `node` command:
 
   ```bash
   node monitor_replication.js --minutes=5 --interval=3
+  ```
+
+- **shutdown_replica_set.js** – Stops every member (`--clean` also deletes `data/` and `logs/`)
+
+  ```bash
+  node shutdown_replica_set.js
+  ```
+
+- **benchmark_reads.js** / **benchmark_writes.js** – Latency per read preference / write concern (Tasks 2.2 and 3.2)
+
+  ```bash
+  node benchmark_reads.js --queries=200
+  node benchmark_writes.js --writes=200
+  ```
+
+- **add_member.js** – Starts a mongod and adds it to the set (Task 5.3)
+
+  ```bash
+  node add_member.js --port 27020
+  node add_member.js --port 27020 --remove
+  ```
+
+- **configure_delayed_secondary.js** / **configure_priorities.js** – Delayed member and election priorities (Tasks 6.1 and 6.2), both undone with `--reset`
+
+  ```bash
+  node configure_delayed_secondary.js --delay=300
+  node configure_priorities.js --prefer=localhost:27018
+  ```
+
+- **simulate_network_partition.js** – Isolates the primary and watches it step down (Task 6.3)
+
+  ```bash
+  node simulate_network_partition.js
   ```
 
 ## How to Identify the Correct Tool

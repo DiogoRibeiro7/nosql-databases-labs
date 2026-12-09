@@ -82,13 +82,13 @@ const labs = [
   {
     id: "lab05",
     name: "Lab 05 – Replication",
+    // Skipped (not failed) when no replica set is running; once one is, its tests must pass.
+    requiresReplicaSet: "lab05-rs",
     steps: [
       {
         title: "Run replication checks",
         cmd: "node",
         args: ["labs/lab05_replication/test_replication.js"],
-        skipMessage:
-          "Replica set not detected (skipping). Run node labs/lab05_replication/setup_replica_set.js first.",
       },
     ],
   },
@@ -151,6 +151,24 @@ function parseArgs(argv = process.argv.slice(2)) {
   return params;
 }
 
+async function replicaSetRunning(
+  setName,
+  clientFactory = (uri) => new MongoClient(uri, { serverSelectionTimeoutMS: 2000 })
+) {
+  const client = clientFactory("mongodb://localhost:27017/?directConnection=true");
+  try {
+    await client.connect();
+    const hello = await client.db("admin").command({ hello: 1 });
+    return hello.setName === setName;
+  } catch {
+    return false;
+  } finally {
+    if (client && typeof client.close === "function") {
+      await client.close().catch(() => {});
+    }
+  }
+}
+
 async function main() {
   const { lab } = parseArgs();
   const selectedLabs = lab
@@ -180,6 +198,14 @@ async function main() {
     console.log("\n" + "=".repeat(60));
     console.log(`${labConfig.name}`);
     console.log("=".repeat(60));
+
+    if (labConfig.requiresReplicaSet && !(await replicaSetRunning(labConfig.requiresReplicaSet))) {
+      console.warn(
+        `⚠ Replica set ${labConfig.requiresReplicaSet} not running on localhost:27017 (skipping).` +
+          " Start it with: node labs/lab05_replication/setup_replica_set.js"
+      );
+      continue;
+    }
 
     for (const step of labConfig.steps) {
       const result = runCommand(step);
@@ -212,5 +238,6 @@ module.exports = {
   ensureMongoConnection,
   runCommand,
   parseArgs,
+  replicaSetRunning,
   main,
 };

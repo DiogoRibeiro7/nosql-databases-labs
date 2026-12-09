@@ -50,7 +50,7 @@ class ReadPreferenceDemo {
       return {
         host: serverStatus.host || hostInfo.system?.hostname || "unknown",
         port: serverStatus.port || "unknown",
-        isPrimary: serverStatus.repl?.ismaster || false,
+        isPrimary: serverStatus.repl?.isWritablePrimary ?? serverStatus.repl?.ismaster ?? false,
         state: serverStatus.repl?.myState || "unknown",
         os: hostInfo.os?.type || hostInfo.os?.name || "unknown",
       };
@@ -395,9 +395,15 @@ if (require.main === module) {
     demo
       .testReadsDuringFailure()
       .then(() => console.log("\n✓ Failure test complete"))
-      .catch(console.error);
+      .catch((error) => {
+        console.error(error);
+        process.exitCode = 1;
+      });
   } else {
-    main().catch(console.error);
+    main().catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    });
   }
 }
 

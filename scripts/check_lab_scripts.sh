@@ -112,6 +112,40 @@ check lab04 "node advanced" . node $L/aggregation_advanced.js
 check lab04 "node analytics" . node $L/aggregation_analytics.js
 check lab04 "node performance" . node $L/aggregation_performance.js
 
+# ---------------------------------------------------------------- Lab 05
+# Lab 05 starts its own three-member replica set on ports 27017-27019, so it
+# needs mongod on PATH and those ports free. It only runs when asked for:
+#   bash scripts/check_lab_scripts.sh lab05
+if [[ " ${SELECTED[*]-} " == *" lab05 "* ]]; then
+  L=labs/lab05_replication
+  RS="mongodb://localhost:27017,localhost:27018,localhost:27019/?replicaSet=lab05-rs"
+  RSH=(mongosh "$RS" --quiet --file)
+  check lab05 "node setup" . node $L/setup_replica_set.js
+  check lab05 "node setup again (reuses running members)" . node $L/setup_replica_set.js
+  check lab05 "lab test suite (yarn test:lab05)" . node scripts/run_lab_tests.js --lab=lab05
+  check lab05 "node read preferences" . node $L/read_preferences.js
+  check lab05 "node write concerns" . node $L/write_concerns.js
+  check lab05 "node read benchmark" . node $L/benchmark_reads.js --queries=50
+  check lab05 "node write benchmark" . node $L/benchmark_writes.js --writes=50
+  check lab05 "node monitor" . node $L/monitor_replication.js --minutes=0.25 --interval=5
+  check lab05 "mongosh replication" . "${RSH[@]}" $L/replication_mongosh.js
+  check lab05 "mongosh read preferences" . "${RSH[@]}" $L/read_preferences_mongosh.js
+  check lab05 "mongosh write concerns" . "${RSH[@]}" $L/write_concerns_mongosh.js
+  check lab05 "mongosh test suite" . "${RSH[@]}" $L/test_replication_mongosh.js
+  check lab05 "mongosh setup walkthrough" . "${RSH[@]}" $L/replica_set_setup.js
+  check lab05 "node priorities" . node $L/configure_priorities.js
+  check lab05 "node priorities reset" . node $L/configure_priorities.js --reset
+  check lab05 "node delayed secondary" . node $L/configure_delayed_secondary.js --delay=30
+  check lab05 "node delayed secondary reset" . node $L/configure_delayed_secondary.js --reset
+  check lab05 "node add member" . node $L/add_member.js --port 27020
+  check lab05 "node remove member" . node $L/add_member.js --port 27020 --remove
+  check lab05 "node failover" . node $L/simulate_failover.js --restart
+  check lab05 "node network partition" . node $L/simulate_network_partition.js
+  check lab05 "mongosh failover walkthrough" . "${RSH[@]}" $L/simulate_failover_mongosh.js
+  check lab05 "node test suite after the drills" . node $L/test_replication.js
+  check lab05 "node shutdown" . node $L/shutdown_replica_set.js --clean
+fi
+
 # ------------------------------------------------------- Crash course
 L=labs/mongoDb_crash_course
 for f in "$ROOT"/$L/*.mongodb.js; do

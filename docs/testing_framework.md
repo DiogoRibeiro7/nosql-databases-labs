@@ -85,7 +85,9 @@ cd labs/lab05_replication
 node test_replication.js
 ```
 
-If you only have a standalone MongoDB instance, the lab tests are skipped automatically with a warning.
+`yarn test:labs` skips Lab 05 with a warning when no `lab05-rs` replica set answers on port 27017;
+when one does, its tests must pass. `yarn check:labs lab05` runs every Lab 05 script end to end
+(setup, drills, shutdown); CI does the same on MongoDB 7.0 and 8.0.
 
 ---
 

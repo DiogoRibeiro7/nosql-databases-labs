@@ -178,7 +178,7 @@ Before starting the labs, import the sample datasets into MongoDB:
 | Lab 02 - Data Modeling     | `labs/lab02_modeling/`      | Embedding vs referencing, validation, perf                       | `mongosh labs/lab02_modeling/solutions.js`                                                                                       |
 | Lab 03 - Queries & Indexes | `labs/lab03_queries/`       | Aggregations, explain plans, perf harness                        | `mongosh labs/lab03_queries/solutions.js`                                                                                        |
 | Lab 04 - Aggregation       | `labs/lab04_aggregation/`   | Multi-stage analytics, window functions                          | `mongosh labs/lab04_aggregation/solutions.js`                                                                                    |
-| Lab 05 - Replication       | `labs/lab05_replication/`   | Replica set setup, failover drills                               | `mongosh labs/lab05_replication/replica_set_setup.js`                                                                            |
+| Lab 05 - Replication       | `labs/lab05_replication/`   | Replica set setup, failover drills                               | `cd labs/lab05_replication && node setup_replica_set.js` (stop the Lab 01-04 server first)                                       |
 | Modern Features Lab        | `labs/lab_modern_features/` | Change streams, time-series, Atlas/Vector Search, GridFS, Charts | `cd labs/lab_modern_features && npm install && node setup/initialize_data.js && mongosh exercises/01_change_streams/solution.js` |
 | MongoDB Crash Course       | `labs/mongoDb_crash_course/` | Seed/reset demo DB, CRUD patterns, aggregation & indexes         | `mongosh labs/mongoDb_crash_course/01setup.mongodb.js` followed by the numbered `.mongodb.js` walkthrough scripts                |
 
@@ -195,6 +195,7 @@ Automated test suites exist for Labs 01-05. Run them locally with:
 ```bash
 yarn test:labs     # lab test suites
 yarn check:labs    # runs every mongosh and Node.js script in Labs 01-04
+yarn check:labs lab05   # Lab 05: starts a replica set on 27017-27019, runs the drills, stops it
 ```
 
 See [`docs/testing_framework.md`](docs/testing_framework.md) for per-lab commands, advanced benchmarks, and CI integration details.

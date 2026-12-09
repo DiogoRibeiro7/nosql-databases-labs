@@ -41,6 +41,8 @@ yarn-debug.log*
 yarn-error.log*
 coverage/
 .nyc_output/
+labs/lab05_replication/data/
+labs/lab05_replication/logs/
 settings.local.json
 
 # Database files

@@ -3,15 +3,19 @@
  *
  * This script simulates a primary failure and demonstrates automatic failover
  * in a MongoDB replica set.
+ *
+ *   node simulate_failover.js              # asks whether to restart the stopped member
+ *   node simulate_failover.js --restart    # restart it without asking
+ *   node simulate_failover.js --no-restart # leave it stopped
  */
 
 const { MongoClient } = require("mongodb");
 const { exec } = require("child_process");
 const { promisify } = require("util");
+const { REPLICA_SET_NAME, MEMBERS, startMongod } = require("./setup_replica_set");
 const execPromise = promisify(exec);
 
-const REPLICA_SET_NAME = "lab05-rs";
-const PORTS = [27017, 27018, 27019];
+const PORTS = MEMBERS.map((member) => member.port);
 
 class FailoverSimulator {
   constructor() {
@@ -72,9 +76,9 @@ class FailoverSimulator {
 
       try {
         const admin = client.db("admin");
-        const isMasterResult = await admin.command({ isMaster: 1 });
+        const isMasterResult = await admin.command({ hello: 1 });
 
-        if (isMasterResult.ismaster) {
+        if (isMasterResult.isWritablePrimary) {
           status.primary = port;
         } else if (isMasterResult.secondary) {
           status.secondaries.push(port);
@@ -263,7 +267,8 @@ class FailoverSimulator {
       } else {
         // Unix/Linux/Mac: Kill process by port
         try {
-          await execPromise(`lsof -ti:${primaryPort} | xargs kill -9`);
+          // Only the process listening on the port (not this script's own client sockets)
+          await execPromise(`lsof -ti tcp:${primaryPort} -sTCP:LISTEN | xargs kill -9`);
         } catch {
           // Process might already be dead
         }
@@ -309,20 +314,10 @@ class FailoverSimulator {
   async restartMember(port) {
     console.log(`\n🔄 Restarting member on port ${port}...`);
 
-    const dataPath = `./data/node${port}`;
-    const logPath = `./logs/mongod-${port}.log`;
-
-    const command =
-      process.platform === "win32"
-        ? `start mongod --replSet ${REPLICA_SET_NAME} --port ${port} --dbpath ${dataPath} --logpath ${logPath}`
-        : `mongod --replSet ${REPLICA_SET_NAME} --port ${port} --dbpath ${dataPath} --logpath ${logPath} --fork`;
-
     try {
-      await execPromise(command);
+      // Same data directory and options as setup_replica_set.js
+      await startMongod(port);
       console.log(`✓ Member restarted on port ${port}`);
-
-      // Wait for it to rejoin
-      await new Promise((resolve) => setTimeout(resolve, 5000));
 
       // Reconnect
       const directUri = `mongodb://localhost:${port}/?directConnection=true`;
@@ -378,7 +373,11 @@ class FailoverSimulator {
       console.log("Recovery Phase");
       console.log("=".repeat(60));
 
-      const restart = await this.promptUser("Do you want to restart the killed member? (y/n): ");
+      let restart = "y";
+      if (process.argv.includes("--no-restart")) restart = "n";
+      else if (!process.argv.includes("--restart") && process.stdin.isTTY) {
+        restart = await this.promptUser("Do you want to restart the killed member? (y/n): ");
+      }
       if (restart.toLowerCase() === "y") {
         await this.restartMember(killedPort);
         await new Promise((resolve) => setTimeout(resolve, 5000));
@@ -441,7 +440,7 @@ async function main() {
 
   try {
     await simulator.connect();
-    await simulator.runSimulation();
+    if (!(await simulator.runSimulation())) process.exitCode = 1;
   } catch (error) {
     console.error("Error:", error.message);
     process.exit(1);
@@ -457,7 +456,10 @@ if (require.main === module) {
   console.log("\n⚠️  WARNING: This will kill the primary MongoDB instance!");
   console.log("Make sure you have a replica set running on ports 27017-27019.\n");
 
-  main().catch(console.error);
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { FailoverSimulator };

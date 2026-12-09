@@ -86,3 +86,43 @@ jobs:
       - name: Every lab script
         if: ${{ !cancelled() }}
         run: bash scripts/check_lab_scripts.sh
+
+  lab05:
+    # Lab 05 starts its own replica set (ports 27017-27019), so this job runs
+    # mongod directly on the runner instead of a service container.
+    name: Lab 05 replica set on MongoDB ${{ matrix.mongodb }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mongodb: ['7.0', '8.0']
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: |
+          yarn install --immutable
+          npm install -g mongosh
+
+      - name: Install mongod ${{ matrix.mongodb }}
+        run: |
+          # Copy the server binary out of the official image
+          id=$(docker create mongo:${{ matrix.mongodb }})
+          sudo docker cp "$id":/usr/bin/mongod /usr/local/bin/mongod
+          docker rm "$id"
+          mongod --version
+
+      - name: Every Lab 05 script
+        run: bash scripts/check_lab_scripts.sh lab05
+
+      - name: mongod logs
+        if: failure()
+        run: tail -n 40 labs/lab05_replication/logs/*.log || true

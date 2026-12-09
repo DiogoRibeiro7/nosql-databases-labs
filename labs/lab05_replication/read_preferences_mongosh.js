@@ -21,7 +21,7 @@ function getCurrentMember() {
   if (repl) {
     return {
       host: repl.me || status.host,
-      isPrimary: repl.ismaster,
+      isPrimary: repl.isWritablePrimary ?? repl.ismaster,
       isSecondary: repl.secondary,
     };
   }
@@ -78,7 +78,7 @@ print("\nExecuting read with PRIMARY preference:");
 const primaryResult = primaryDb.read_test.find({ category: "A" }).limit(5).toArray();
 print(`  Found ${primaryResult.length} documents from category A`);
 
-const primaryServer = primaryDb.runCommand({ isMaster: 1 });
+const primaryServer = primaryDb.runCommand({ hello: 1 });
 print(`  Read from: ${primaryServer.primary}`);
 
 // ========================================================================
@@ -101,7 +101,7 @@ const secondaryConn = new Mongo(
 const secondaryDb = secondaryConn.getDB("lab05_test");
 
 // Enable secondary reads for this session
-secondaryDb.getMongo().setSecondaryOk();
+secondaryDb.getMongo().setReadPref("secondaryPreferred");
 
 print("\nExecuting read with SECONDARY preference:");
 const secondaryResult = secondaryDb.read_test.find({ category: "B" }).limit(5).toArray();
@@ -222,7 +222,7 @@ const primaryRead = db.consistency_test.findOne({ _id: testId });
 print(`  Found: ${primaryRead ? "YES" : "NO"}`);
 
 print("\nImmediate read from SECONDARY (may not be replicated yet):");
-secondaryDb.getMongo().setSecondaryOk();
+secondaryDb.getMongo().setReadPref("secondaryPreferred");
 const secondaryRead = secondaryDb.consistency_test.findOne({ _id: testId });
 print(`  Found: ${secondaryRead ? "YES" : "NO"}`);
 
