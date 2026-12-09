@@ -533,10 +533,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dotenv@npm:^17.2.3":
-  version: 17.3.1
-  resolution: "dotenv@npm:17.3.1"
-  checksum: 10c0/c78e0c2d5a549c751e544cc60e2b95e7cb67e0c551f42e094d161c6b297aa44b630a3c2dcacf5569e529a6c2a6b84e2ab9be8d37b299d425df5a18b81ce4a35f
+"dotenv@npm:^18.0.10":
+  version: 18.0.10
+  resolution: "dotenv@npm:18.0.10"
+  bin:
+    dotenv: dist/cli.cjs
+  checksum: 10c0/f07945aeb35f78fe54495025fb10c155cbefa15bdd04a4063aba8519d2756c647ce43f3e0cacbab1e5a7200376f740cbe3e4e7432571ecf4d99eeade7c1dd3a7
   languageName: node
   linkType: hard
 
@@ -1580,7 +1582,7 @@ __metadata:
     bson: "npm:^7.3.3"
     c8: "npm:^12.0.0"
     colors: "npm:^1.4.0"
-    dotenv: "npm:^17.2.3"
+    dotenv: "npm:^18.0.10"
     eslint: "npm:^10.16.0"
     eslint-config-prettier: "npm:^10.2.0"
     globals: "npm:^17.12.0"
