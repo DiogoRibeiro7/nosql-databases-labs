@@ -153,3 +153,7 @@ labs/**/validation_report.json
 labs/**/monitor_report.json
 setup-verification-report.json
 scripts/group_validation_report.json
+
+# Fixtures written by the unit tests
+tests/__data_smoke_tmp__/
+.coverage
