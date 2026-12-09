@@ -7,6 +7,6 @@
     "load": "node load_stocks_to_mongo.mjs"
   },
   "dependencies": {
-    "mongodb": "^6.0.0"
+    "mongodb": "^7.10.0"
   }
 }

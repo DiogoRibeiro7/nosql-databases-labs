@@ -9,7 +9,7 @@
     "benchmark": "node run_benchmark.js"
   },
   "dependencies": {
-    "mongodb": "^5.0.0"
+    "mongodb": "^7.10.0"
   },
   "keywords": [
     "mongodb",
