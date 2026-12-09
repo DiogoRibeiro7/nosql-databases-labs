@@ -295,35 +295,32 @@ jobs:
   # ============================================================================
   # Group MongoDB Project Tests (All Groups)
   # ============================================================================
+  discover-groups:
+    name: Discover Group Folders
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.list.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: group-work
+
+      - name: List group folders
+        id: list
+        run: |
+          # Every group_* folder of the current edition, plus the example
+          groups=$(find group-work -mindepth 1 -maxdepth 1 -type d -iname 'group_*' -printf '%f\n' | sort | jq -R . | jq -cs .)
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
+          echo "Groups: $groups"
+
   group-mongodb-tests:
     name: Group MongoDB Tests (${{ matrix.group }})
+    needs: discover-groups
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        group:
-          - group_01
-          - group_02
-          - group_03
-          - group_04
-          - group_05
-          - group_06
-          - group_07
-          - group_08
-          - group_09
-          - group_10
-          - group_11
-          - group_12
-          - group_13
-          - group_14
-          - group_16
-          - group_17
-          - group_18
-          - group_19
-          - group_20
-          - group_22
-          - group_23
-          - group_XX_example
+        group: ${{ fromJSON(needs.discover-groups.outputs.groups) }}
     services:
       mongodb:
         image: mongo:7.0

@@ -160,7 +160,15 @@ Deadlines, peer review and submission history have their own scripts in
 `submission_versioning.js`); run any of them with `--help`.
 
 CI also seeds each group's database and runs its first query scripts
-(job *Group MongoDB Tests* in the CI workflow), so a broken submission shows up on its pull request.
+(job *Group MongoDB Tests* in the CI workflow, one job per `group_*` folder it finds), so a broken
+submission shows up on its pull request.
+
+### After grading: archive the edition
+
+Run **Actions → Archive Group Work** with the edition's name (for example `2025-26`). It tags the
+repository as `group-work-<edition>`, pushes a branch that removes the group folders and empties
+the member list, and links the pull request in the run summary. Past editions are listed in
+[group-work/ARCHIVE.md](../group-work/ARCHIVE.md).
 
 ### Lab submission rubric
 

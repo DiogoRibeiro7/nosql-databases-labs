@@ -1,0 +1,82 @@
+name: Archive Group Work
+
+# Run once per edition, after grading: Actions → Archive Group Work → Run workflow.
+# Tags the current state as group-work-<edition>, so the submissions stay
+# browsable, and pushes a branch that removes the group folders and resets the
+# member list. Open the pull request from the link in the run summary.
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: 'Edition to archive, for example 2026-27'
+        required: true
+        type: string
+
+concurrency:
+  group: archive-group-work
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    name: Archive ${{ inputs.edition }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      EDITION: ${{ inputs.edition }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the edition name
+        run: |
+          if ! [[ "$EDITION" =~ ^[0-9]{4}-[0-9]{2}$ ]]; then
+            echo "::error::Use the form 2026-27"
+            exit 1
+          fi
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Tag the submissions
+        run: |
+          TAG="group-work-$EDITION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            echo "::error::Tag $TAG already exists"
+            exit 1
+          fi
+          git tag -a "$TAG" -m "Group work submissions, $EDITION edition"
+          git push origin "$TAG"
+
+      - name: Remove the edition's folders on a branch
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          BRANCH="archive/group-work-$EDITION"
+          TAG="group-work-$EDITION"
+          git checkout -b "$BRANCH"
+
+          mapfile -t groups < <(find group-work -mindepth 1 -maxdepth 1 -type d -iname 'group_*' ! -name 'group_XX_example' | sort)
+          if [ ${#groups[@]} -eq 0 ]; then
+            echo "::error::No group folders to archive"
+            exit 1
+          fi
+          git rm -r -q "${groups[@]}"
+
+          # Empty member list for the next edition: keep everything up to the marker line
+          sed -i '/^<!-- Groups go below this line/q' group-work/group_members.md
+          printf -- '- **%s**: %d groups, tag [`%s`](%s/tree/%s/group-work)\n' \
+            "$EDITION" "${#groups[@]}" "$TAG" "$REPO_URL" "$TAG" >> group-work/ARCHIVE.md
+
+          git add group-work
+          git commit -m "chore(group-work): archive the $EDITION submissions"
+          git push origin "$BRANCH"
+
+          {
+            echo "Archived ${#groups[@]} group folders under tag \`$TAG\`."
+            echo
+            echo "Open the pull request: $REPO_URL/compare/$BASE...$BRANCH?expand=1"
+          } >> "$GITHUB_STEP_SUMMARY"
