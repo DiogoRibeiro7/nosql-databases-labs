@@ -291,7 +291,11 @@ async function createIndexes() {
     });
 
     // Get collection statistics
-    const moviesStats = await db.collection("movies").stats();
+    // collection.stats() was removed from the Node.js driver; $collStats is the replacement.
+    const [{ storageStats: moviesStats }] = await db
+      .collection("movies")
+      .aggregate([{ $collStats: { storageStats: {} } }])
+      .toArray();
     console.log("\nMovies collection statistics:");
     console.log(`  Total documents: ${moviesStats.count}`);
     console.log(`  Collection size: ${(moviesStats.size / 1024 / 1024).toFixed(2)} MB`);

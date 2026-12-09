@@ -363,8 +363,9 @@ testFramework.test("Index test 1: Genre index performance", function () {
 
   // Check if index is being used
   const stage = explainResult.queryPlanner.winningPlan.stage;
+  // MongoDB 8.0 can report EXPRESS_IXSCAN for simple index lookups
   this.assert(
-    stage === "IXSCAN" || stage === "FETCH",
+    stage.includes("IXSCAN") || stage === "FETCH",
     `Query should use index, but using ${stage}`
   );
 

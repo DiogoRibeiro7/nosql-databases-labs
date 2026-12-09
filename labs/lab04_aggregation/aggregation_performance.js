@@ -23,13 +23,13 @@ async function testPerformance() {
     // Get explain plan for an aggregation
     const explainResult = await db
       .collection("sales")
-      .explain("executionStats")
       .aggregate([
         { $match: { date: { $gte: new Date("2023-01-01") } } },
         { $group: { _id: "$customer_id", total: { $sum: "$total_amount" } } },
         { $sort: { total: -1 } },
         { $limit: 10 },
-      ]);
+      ])
+      .explain("executionStats");
 
     console.log("Execution Stats:");
     if (explainResult.stages) {

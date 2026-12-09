@@ -14,7 +14,7 @@ class TestFramework {
     this.results = {
       passed: 0,
       failed: 0,
-      tests: []
+      tests: [],
     };
   }
 
@@ -32,7 +32,9 @@ class TestFramework {
    */
   assertEqual(actual, expected, message) {
     if (actual !== expected) {
-      throw new Error(`${message}\nExpected: ${JSON.stringify(expected)}\nActual: ${JSON.stringify(actual)}`);
+      throw new Error(
+        `${message}\nExpected: ${JSON.stringify(expected)}\nActual: ${JSON.stringify(actual)}`
+      );
     }
   }
 
@@ -102,11 +104,7 @@ class TestFramework {
 
     if (options.fields) {
       results.forEach((doc, index) => {
-        this.assertHasProperties(
-          doc,
-          options.fields,
-          `Document ${index} missing required fields`
-        );
+        this.assertHasProperties(doc, options.fields, `Document ${index} missing required fields`);
       });
     }
 
@@ -146,11 +144,7 @@ class TestFramework {
     const results = this.collection.aggregate(pipeline).toArray();
 
     if (options.count !== undefined) {
-      this.assertEqual(
-        results.length,
-        options.count,
-        `Aggregation result count mismatch`
-      );
+      this.assertEqual(results.length, options.count, `Aggregation result count mismatch`);
     }
 
     if (expectedResults) {
@@ -160,14 +154,14 @@ class TestFramework {
           throw new Error(`Missing aggregation result at index ${index}`);
         }
         for (const key in expected) {
-          if (typeof expected[key] === 'object' && expected[key].$exists !== undefined) {
+          if (typeof expected[key] === "object" && expected[key].$exists !== undefined) {
             // Check field existence
             this.assert(
               (expected[key].$exists && key in actual) ||
-              (!expected[key].$exists && !(key in actual)),
+                (!expected[key].$exists && !(key in actual)),
               `Field existence mismatch at index ${index}, field: ${key}`
             );
-          } else if (typeof expected[key] === 'object' && expected[key].$type !== undefined) {
+          } else if (typeof expected[key] === "object" && expected[key].$type !== undefined) {
             // Check field type
             const actualType = typeof actual[key];
             this.assertEqual(
@@ -196,17 +190,27 @@ class TestFramework {
     const explainResult = this.collection.find(query).explain("executionStats");
     const winningPlan = explainResult.executionStats.executionStages;
 
-    this.assert(
-      winningPlan.stage === "IXSCAN" || winningPlan.stage === "FETCH",
-      `Query not using index. Stage: ${winningPlan.stage}`
+    // Walk the plan: MongoDB 8.0 answers simple equality lookups on a unique
+    // index with EXPRESS_IXSCAN, older servers with FETCH -> IXSCAN.
+    const stages = [];
+    const collect = (stage) => {
+      if (!stage) return;
+      stages.push(stage);
+      collect(stage.inputStage);
+      (stage.inputStages || []).forEach(collect);
+    };
+    collect(winningPlan);
+    const indexStage = stages.find((stage) =>
+      /IXSCAN|IDHACK|COUNT_SCAN|DISTINCT_SCAN/.test(stage.stage)
     );
 
-    if (indexName && winningPlan.inputStage) {
-      this.assertEqual(
-        winningPlan.inputStage.indexName,
-        indexName,
-        `Query not using expected index`
-      );
+    this.assert(
+      Boolean(indexStage),
+      `Query not using index. Stages: ${stages.map((stage) => stage.stage).join(" > ")}`
+    );
+
+    if (indexName && indexStage.indexName) {
+      this.assertEqual(indexStage.indexName, indexName, `Query not using expected index`);
     }
   }
 
@@ -240,20 +244,20 @@ class TestFramework {
   test(name, testFunction) {
     const testResult = {
       name: name,
-      status: 'pending',
+      status: "pending",
       error: null,
-      duration: 0
+      duration: 0,
     };
 
     const startTime = new Date();
 
     try {
       testFunction.call(this);
-      testResult.status = 'passed';
+      testResult.status = "passed";
       this.results.passed++;
       print(`✅ ${name}`);
     } catch (error) {
-      testResult.status = 'failed';
+      testResult.status = "failed";
       testResult.error = error.message;
       this.results.failed++;
       print(`❌ ${name}`);
@@ -269,7 +273,7 @@ class TestFramework {
    */
   suite(name, suiteFunction) {
     print(`\n📋 Test Suite: ${name}`);
-    print("=" . repeat(50));
+    print("=".repeat(50));
     suiteFunction.call(this);
   }
 
@@ -302,9 +306,9 @@ class TestFramework {
    * Print test summary
    */
   summary() {
-    print("\n" + "=" . repeat(50));
+    print("\n" + "=".repeat(50));
     print("📊 Test Summary");
-    print("=" . repeat(50));
+    print("=".repeat(50));
     print(`✅ Passed: ${this.results.passed}`);
     print(`❌ Failed: ${this.results.failed}`);
     print(`📝 Total: ${this.results.passed + this.results.failed}`);
@@ -312,8 +316,8 @@ class TestFramework {
     if (this.results.failed > 0) {
       print("\n❌ Failed Tests:");
       this.results.tests
-        .filter(t => t.status === 'failed')
-        .forEach(t => {
+        .filter((t) => t.status === "failed")
+        .forEach((t) => {
           print(`   - ${t.name}`);
           print(`     ${t.error}`);
         });
@@ -344,6 +348,6 @@ function measureQueryTime(collection, query, iterations = 10) {
 }
 
 // Export for use in other test files
-if (typeof module !== 'undefined') {
+if (typeof module !== "undefined") {
   module.exports = { TestFramework, measureQueryTime };
 }
