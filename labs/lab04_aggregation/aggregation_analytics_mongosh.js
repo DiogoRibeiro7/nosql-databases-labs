@@ -1,5 +1,3 @@
-/* global use db print printjson */
-
 // Lab 04 - Business Analytics Aggregations (mongosh)
 // Real-world analytics scenarios using MongoDB aggregation
 //
