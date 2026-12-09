@@ -76,8 +76,8 @@ tester.suite("Lab 01 - MongoDB Introduction Tests", function () {
       print("   Inserted test data");
     }
 
-    // Create indexes for performance tests
-    this.collection.createIndex({ email: 1 });
+    // Create indexes for performance tests (email is unique, as in import_data_mongosh.js)
+    this.collection.createIndex({ email: 1 }, { unique: true });
     this.collection.createIndex({ age: 1 });
     this.collection.createIndex({ city: 1, country: 1 });
   });

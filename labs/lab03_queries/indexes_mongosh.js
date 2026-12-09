@@ -71,6 +71,13 @@ db.movies.createIndex({ genres: 1, year: -1, "imdb.rating": -1 });
 // ========================================
 
 // 11. Text index on title and plot for full-text search
+// A collection can have only one text index, so drop any earlier one
+// (for example the default one created by queries_mongosh.js) first.
+db.movies
+  .getIndexes()
+  .filter((index) => index.key._fts === "text")
+  .forEach((index) => db.movies.dropIndex(index.name));
+
 db.movies.createIndex(
   {
     title: "text",

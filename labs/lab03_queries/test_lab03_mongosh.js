@@ -409,8 +409,10 @@ testFramework.test("Index test 2: Compound index effectiveness", function () {
 });
 
 testFramework.test("Index test 3: Text index functionality", function () {
-  // Create text index
-  db.movies.createIndex({ title: "text", plot: "text" });
+  // Create a text index unless one exists (a collection can only have one)
+  if (!db.movies.getIndexes().some((index) => index.key._fts === "text")) {
+    db.movies.createIndex({ title: "text", plot: "text" });
+  }
 
   const searchResults = db.movies
     .find({

@@ -113,6 +113,12 @@ async function createIndexes() {
     // ========================================
     console.log("\nCreating text index...");
 
+    // A collection can have only one text index, so drop any earlier one first.
+    const existing = await db.collection("movies").indexes();
+    for (const index of existing.filter((ix) => ix.key._fts === "text")) {
+      await db.collection("movies").dropIndex(index.name);
+    }
+
     await db.collection("movies").createIndex(
       {
         title: "text",

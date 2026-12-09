@@ -344,8 +344,10 @@ db.movies.find({
 
 // ========================================
 // 8. Text search: Find movies with "space" or "alien" in title or plot
-// First, create text index (if not exists)
-db.movies.createIndex({ title: "text", plot: "text" });
+// First, create a text index if the collection has none (only one text index is allowed per collection)
+if (!db.movies.getIndexes().some((index) => index.key._fts === "text")) {
+  db.movies.createIndex({ title: "text", plot: "text" });
+}
 
 // Then search
 db.movies.find({

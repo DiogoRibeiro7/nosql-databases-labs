@@ -51,8 +51,17 @@ jobs:
           yarn install --immutable
           npm install -g mongosh
 
-      - name: Lab test suites (yarn test:labs)
-        run: yarn test:labs
+      - name: Lab test suites with coverage (yarn test:labs)
+        run: yarn c8 --reporter=lcov --reporter=text-summary node scripts/run_lab_tests.js
+
+      - name: Upload lab coverage to Codecov
+        if: ${{ !cancelled() && matrix.mongodb == '8.0' }}
+        uses: codecov/codecov-action@v6
+        with:
+          files: ./coverage/lcov.info
+          flags: nodejs-labs
+          name: nodejs-labs-coverage
+          token: ${{ secrets.CODECOV_TOKEN }}
 
       - name: Every lab script
         if: ${{ !cancelled() }}

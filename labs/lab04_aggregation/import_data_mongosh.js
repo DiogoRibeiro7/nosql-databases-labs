@@ -1,5 +1,3 @@
-/* global cat */
-
 // Lab 04 – Aggregation Dataset Importer (mongosh)
 // Usage:
 //   mongosh "mongodb://localhost:27017" --file labs/lab04_aggregation/import_data_mongosh.js
@@ -33,8 +31,8 @@ function joinPath(a, b) {
 }
 
 function readJsonArray(filePath) {
-  // mongosh provides cat() to read files from local FS
-  var raw = cat(filePath);
+  // mongosh can load Node.js modules; cat() only existed in the legacy mongo shell.
+  var raw = require("fs").readFileSync(filePath, "utf8");
   var parsed = JSON.parse(raw);
   if (!Array.isArray(parsed)) {
     throw new Error("Expected JSON array in " + filePath);
