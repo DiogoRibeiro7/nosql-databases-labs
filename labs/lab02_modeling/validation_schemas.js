@@ -546,6 +546,7 @@ async function applyValidationSchemas() {
         }
       } catch (error) {
         console.error(`✗ Error applying schema to ${name}: ${error.message}`);
+        process.exitCode = 1;
       }
     }
 

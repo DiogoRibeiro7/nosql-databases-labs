@@ -380,6 +380,7 @@ async function testPerformance() {
     bestPractices.forEach((practice) => console.log(`  ${practice}`));
   } catch (error) {
     console.error("Error in performance testing:", error);
+    process.exitCode = 1;
   } finally {
     await client.close();
     console.log("\nDisconnected from MongoDB");
@@ -387,4 +388,7 @@ async function testPerformance() {
 }
 
 // Run performance tests
-testPerformance().catch(console.error);
+testPerformance().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

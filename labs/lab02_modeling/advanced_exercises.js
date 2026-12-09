@@ -705,6 +705,7 @@ async function main() {
     await exercises.computedPattern();
   } catch (error) {
     console.error("Error:", error);
+    process.exitCode = 1;
   } finally {
     await exercises.cleanup();
   }

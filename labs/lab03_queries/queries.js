@@ -352,6 +352,7 @@ async function runQueries() {
     console.log("========================================");
   } catch (error) {
     console.error("Error running queries:", error);
+    process.exitCode = 1;
   } finally {
     await client.close();
     console.log("\nDisconnected from MongoDB");
@@ -359,4 +360,7 @@ async function runQueries() {
 }
 
 // Run the queries
-runQueries().catch(console.error);
+runQueries().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

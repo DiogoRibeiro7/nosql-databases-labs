@@ -679,7 +679,10 @@ async function runValidations() {
 if (require.main === module) {
   console.log("Lab 02 - Data Integrity Validator");
   console.log("=".repeat(60));
-  runValidations().catch(console.error);
+  runValidations().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { runValidations };

@@ -340,7 +340,10 @@ async function runQueries() {
 if (require.main === module) {
   console.log("Lab 02 - Data Model Query Demonstrations");
   console.log("=".repeat(60));
-  runQueries().catch(console.error);
+  runQueries().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { runQueries, DATABASE_NAME };

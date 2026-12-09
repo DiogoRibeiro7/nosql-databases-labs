@@ -526,7 +526,10 @@ async function runIntegrationTests() {
 
 // Run tests
 if (require.main === module) {
-  runIntegrationTests().catch(console.error);
+  runIntegrationTests().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { runIntegrationTests };

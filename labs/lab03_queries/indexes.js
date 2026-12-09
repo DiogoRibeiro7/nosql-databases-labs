@@ -170,8 +170,15 @@ async function createIndexes() {
     // ========================================
     console.log("\nCreating indexes for users collection...");
 
-    await db.collection("users").createIndex({ username: 1 }, { unique: true });
-    console.log("  Created: users.username (unique)");
+    // Partial: the sample users have no username, and a plain unique index would
+    // treat every missing value as a duplicate null.
+    await db
+      .collection("users")
+      .createIndex(
+        { username: 1 },
+        { unique: true, partialFilterExpression: { username: { $exists: true } } }
+      );
+    console.log("  Created: users.username (unique where present)");
 
     await db.collection("users").createIndex({ email: 1 }, { unique: true });
     console.log("  Created: users.email (unique)");
@@ -323,6 +330,7 @@ async function createIndexes() {
     console.log("========================================");
   } catch (error) {
     console.error("Error creating indexes:", error);
+    process.exitCode = 1;
   } finally {
     await client.close();
     console.log("\nDisconnected from MongoDB");
@@ -330,4 +338,7 @@ async function createIndexes() {
 }
 
 // Run the index creation
-createIndexes().catch(console.error);
+createIndexes().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

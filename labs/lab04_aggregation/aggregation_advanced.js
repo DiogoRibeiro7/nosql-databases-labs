@@ -499,6 +499,7 @@ async function runAdvancedAggregations() {
     console.log("Complex Calculations (December):", complexCalc[0]);
   } catch (error) {
     console.error("Error running aggregations:", error);
+    process.exitCode = 1;
   } finally {
     await client.close();
     console.log("\nDisconnected from MongoDB");
@@ -506,4 +507,7 @@ async function runAdvancedAggregations() {
 }
 
 // Run the aggregations
-runAdvancedAggregations().catch(console.error);
+runAdvancedAggregations().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

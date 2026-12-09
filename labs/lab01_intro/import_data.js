@@ -139,6 +139,7 @@ async function importDataNode() {
     console.log(`You can now run queries against ${dbName}.${collectionName}`);
   } catch (error) {
     console.error("Error importing data:", error);
+    process.exitCode = 1;
   } finally {
     await client.close();
     console.log("\nDisconnected from MongoDB");
