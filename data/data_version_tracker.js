@@ -183,12 +183,8 @@ class DataVersionTracker {
     const datasetPaths = [
       { dir: 'data/datasets', pattern: '*.json' },
       { dir: 'data/ColoradoScooters', pattern: '*.json' },
-      { dir: 'data/crunchbase', pattern: '*.json' },
-      { dir: 'data/DBEnvyLoad', pattern: '*.json' },
-      { dir: 'data/enron', pattern: '*.json' },
       { dir: 'data/sakila-db', pattern: '*.json' },
       { dir: 'data/sample_data', pattern: '*.json' },
-      { dir: 'data/world-db', pattern: '*.json' },
       { dir: 'labs/lab01_intro/data', pattern: '*.json' },
       { dir: 'labs/lab02_modeling/starter/data', pattern: '*.json' }
     ];
