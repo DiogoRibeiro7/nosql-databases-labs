@@ -1,15 +1,25 @@
 /**
  * Lab 05 - Replica Set Setup Script
  *
- * This script sets up a MongoDB replica set with 3 members on the local machine.
- * It creates the necessary directories, configuration files, and initializes the replica set.
+ * Starts a three-member replica set on this machine (ports 27017-27019),
+ * initiates it, loads a little sample data and prints its status.
+ *
+ *   node setup_replica_set.js
+ *
+ * Re-running it is safe: members that are already running are reused and an
+ * initiated replica set is not initiated again. Stop everything with
+ * `node shutdown_replica_set.js`.
+ *
+ * mongod must be on your PATH, or point MONGOD_PATH at it, for example
+ *   MONGOD_PATH="C:\Program Files\MongoDB\Server\8.0\bin\mongod.exe"
+ *
+ * The other Lab 05 scripts import the helpers exported at the bottom.
  */
 
 const { MongoClient } = require("mongodb");
 const { spawn } = require("child_process");
-const fs = require("fs").promises;
+const fs = require("fs");
 const path = require("path");
-const os = require("os");
 
 // Configuration
 const REPLICA_SET_NAME = "lab05-rs";
@@ -19,269 +29,254 @@ const MEMBERS = [
   { port: 27018, priority: 1, name: "secondary1" },
   { port: 27019, priority: 1, name: "secondary2" },
 ];
+const DATA_ROOT = path.join(__dirname, "data");
+const LOG_ROOT = path.join(__dirname, "logs");
+const MONGOD = process.env.MONGOD_PATH || (process.platform === "win32" ? "mongod.exe" : "mongod");
 
-// Platform-specific settings
-const isWindows = os.platform() === "win32";
-const mongodPath = isWindows ? "mongod.exe" : "mongod";
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Store process references
-const processes = [];
+/** Connection string for the whole replica set (append options with `extra`). */
+function replicaSetUri(extra = "") {
+  const hosts = MEMBERS.map((member) => `localhost:${member.port}`).join(",");
+  return `mongodb://${hosts}/?replicaSet=${REPLICA_SET_NAME}${extra}`;
+}
 
-// Helper function to create directories
-async function createDirectories() {
-  console.log("Creating data directories...");
+/** Connection string for one member, bypassing replica set discovery. */
+function directUri(port) {
+  return `mongodb://localhost:${port}/?directConnection=true`;
+}
 
-  for (const member of MEMBERS) {
-    const dataDir = path.join(__dirname, "data", `node${member.port}`);
-    const logDir = path.join(__dirname, "logs");
-
-    await fs.mkdir(dataDir, { recursive: true });
-    await fs.mkdir(logDir, { recursive: true });
-
-    console.log(`✓ Created directory: ${dataDir}`);
+/** Runs `fn(client)` against a single member and always closes the client. */
+async function withMember(port, fn, timeoutMs = 2000) {
+  const client = new MongoClient(directUri(port), {
+    serverSelectionTimeoutMS: timeoutMs,
+    connectTimeoutMS: timeoutMs,
+  });
+  try {
+    await client.connect();
+    return await fn(client);
+  } finally {
+    await client.close().catch(() => {});
   }
 }
 
-// Helper function to create configuration files
-async function createConfigFiles() {
-  console.log("\nCreating configuration files...");
-
-  const configDir = path.join(__dirname, "starter", "configs");
-  await fs.mkdir(configDir, { recursive: true });
-
-  for (const member of MEMBERS) {
-    const config = {
-      net: {
-        port: member.port,
-        bindIp: "127.0.0.1",
-      },
-      storage: {
-        dbPath: path.join(__dirname, "data", `node${member.port}`),
-        journal: {
-          enabled: true,
-        },
-      },
-      systemLog: {
-        destination: "file",
-        path: path.join(__dirname, "logs", `mongod-${member.port}.log`),
-        logAppend: true,
-      },
-      replication: {
-        replSetName: REPLICA_SET_NAME,
-        oplogSizeMB: 100,
-      },
-    };
-
-    const configPath = path.join(configDir, `mongod-${member.port}.conf`);
-
-    // Convert to YAML format
-    const yamlContent = `# MongoDB Configuration for ${member.name}
-net:
-  port: ${config.net.port}
-  bindIp: ${config.net.bindIp}
-
-storage:
-  dbPath: ${config.storage.dbPath.replace(/\\/g, "/")}
-  journal:
-    enabled: true
-
-systemLog:
-  destination: file
-  path: ${config.systemLog.path.replace(/\\/g, "/")}
-  logAppend: true
-
-replication:
-  replSetName: ${config.replication.replSetName}
-  oplogSizeMB: ${config.replication.oplogSizeMB}
-`;
-
-    await fs.writeFile(configPath, yamlContent);
-    console.log(`✓ Created config: ${configPath}`);
+/** Returns the member's `hello` reply, or null when nothing answers on the port. */
+async function probe(port) {
+  try {
+    return await withMember(port, (client) => client.db("admin").command({ hello: 1 }));
+  } catch {
+    return null;
   }
 }
 
-// Start MongoDB instances
-async function startMongoInstances() {
-  console.log("\nStarting MongoDB instances...");
+/** Waits until a mongod answers on `port`. */
+async function waitForMongod(port, timeoutMs = 30000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await probe(port)) return;
+    await sleep(500);
+  }
+  throw new Error(`mongod on port ${port} did not start within ${timeoutMs / 1000}s`);
+}
 
-  for (const member of MEMBERS) {
-    const dataDir = path.join(__dirname, "data", `node${member.port}`);
-    const logPath = path.join(__dirname, "logs", `mongod-${member.port}.log`);
+/**
+ * Starts a replica set member in the background and waits until it answers.
+ * Its data lives in data/node<port> and its log in logs/mongod-<port>.log.
+ */
+async function startMongod(port, { replSet = REPLICA_SET_NAME } = {}) {
+  const dbPath = path.join(DATA_ROOT, `node${port}`);
+  const logPath = path.join(LOG_ROOT, `mongod-${port}.log`);
+  fs.mkdirSync(dbPath, { recursive: true });
+  fs.mkdirSync(LOG_ROOT, { recursive: true });
 
-    const args = [
-      "--replSet",
-      REPLICA_SET_NAME,
-      "--port",
-      member.port.toString(),
-      "--dbpath",
-      dataDir,
-      "--logpath",
-      logPath,
-      "--fork", // Note: --fork doesn't work on Windows
-    ];
+  const args = [
+    "--replSet",
+    replSet,
+    "--port",
+    String(port),
+    "--bind_ip",
+    "127.0.0.1",
+    "--dbpath",
+    dbPath,
+    "--logpath",
+    logPath,
+    "--logappend",
+    "--oplogSize",
+    "100",
+  ];
 
-    // On Windows, we can't use --fork, so we spawn detached
-    const options = isWindows ? { detached: true, stdio: "ignore" } : {};
-
-    if (isWindows) {
-      // Remove --fork for Windows
-      args.pop();
-    }
-
-    console.log(`Starting mongod on port ${member.port}...`);
-
-    try {
-      const mongod = spawn(mongodPath, args, options);
-
-      if (isWindows) {
-        mongod.unref();
+  await new Promise((resolve, reject) => {
+    // Detached + unref keeps mongod running after this script exits, on every OS
+    // (mongod's own --fork option does not exist on Windows).
+    const child = spawn(MONGOD, args, { detached: true, stdio: "ignore", windowsHide: true });
+    child.once("error", (error) => {
+      if (error.code === "ENOENT") {
+        reject(
+          new Error(
+            `Could not run "${MONGOD}". Install MongoDB Community Server and add its bin folder ` +
+              "to PATH, or set MONGOD_PATH to the full path of mongod."
+          )
+        );
+      } else {
+        reject(error);
       }
+    });
+    child.once("spawn", () => {
+      child.unref();
+      resolve();
+    });
+  });
 
-      processes.push({ port: member.port, process: mongod });
-
-      // Wait a moment for the process to start
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      console.log(`✓ Started mongod on port ${member.port}`);
-    } catch (error) {
-      console.error(`✗ Failed to start mongod on port ${member.port}:`, error.message);
-      throw error;
-    }
+  try {
+    await waitForMongod(port);
+  } catch (error) {
+    throw new Error(`${error.message}. Check ${logPath} for the reason.`, { cause: error });
   }
-
-  // Wait for all instances to be ready
-  console.log("\nWaiting for instances to be ready...");
-  await new Promise((resolve) => setTimeout(resolve, 5000));
 }
 
-// Initialize replica set
+/** Asks the member on `port` to shut down. Returns false when nothing was running. */
+async function shutdownMember(port, { force = true } = {}) {
+  if (!(await probe(port))) return false;
+  try {
+    await withMember(port, (client) => client.db("admin").command({ shutdown: 1, force }));
+  } catch {
+    // The server closes the connection while shutting down: that is the success case.
+  }
+  const deadline = Date.now() + 20000;
+  while (Date.now() < deadline && (await probe(port))) await sleep(500);
+  return true;
+}
+
+/** Waits until some member reports itself as primary and returns its host. */
+async function waitForPrimary(timeoutMs = 60000, ports = MEMBERS.map((member) => member.port)) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    for (const port of ports) {
+      const hello = await probe(port);
+      if (hello && hello.isWritablePrimary && hello.setName === REPLICA_SET_NAME) return hello.me;
+    }
+    await sleep(1000);
+  }
+  throw new Error(`No primary elected within ${timeoutMs / 1000}s`);
+}
+
+/** Reads the current replica set configuration from any reachable member. */
+async function getConfig(client) {
+  const { config } = await client.db("admin").command({ replSetGetConfig: 1 });
+  return config;
+}
+
+/** Applies a new configuration (bumping its version) through `client`. */
+async function reconfigure(client, config, { force = false } = {}) {
+  // The server assigns the term itself, so it is left out of the new config.
+  // eslint-disable-next-line no-unused-vars
+  const { term, ...rest } = config;
+  const next = { ...rest, version: config.version + 1 };
+  await client.db("admin").command({ replSetReconfig: next, force });
+  return next;
+}
+
+// ---------------------------------------------------------------------------
+// Setup steps
+// ---------------------------------------------------------------------------
+
+async function checkPorts() {
+  console.log("Checking ports 27017-27019...");
+  const running = [];
+
+  for (const member of MEMBERS) {
+    const hello = await probe(member.port);
+    if (!hello) continue;
+
+    if (hello.setName === REPLICA_SET_NAME) {
+      running.push(member.port);
+      console.log(`✓ Port ${member.port}: already a ${REPLICA_SET_NAME} member, reusing it`);
+      continue;
+    }
+
+    const what = hello.setName
+      ? `a member of replica set "${hello.setName}"`
+      : "a standalone mongod";
+    throw new Error(
+      `Port ${member.port} is already used by ${what}, probably the server from Labs 01-04.\n` +
+        "  Stop it first, then run this script again:\n" +
+        "    macOS (Homebrew):  brew services stop mongodb-community\n" +
+        "    Linux (systemd):   sudo systemctl stop mongod\n" +
+        "    Windows (service): net stop MongoDB   (in an administrator terminal)\n" +
+        "    Docker Compose:    docker compose stop"
+    );
+  }
+
+  return running;
+}
+
+async function startMembers(alreadyRunning) {
+  console.log("\nStarting MongoDB instances...");
+  for (const member of MEMBERS) {
+    if (alreadyRunning.includes(member.port)) continue;
+    console.log(`Starting mongod on port ${member.port}...`);
+    await startMongod(member.port);
+    console.log(`✓ mongod is up on port ${member.port}`);
+  }
+}
+
 async function initializeReplicaSet() {
   console.log("\nInitializing replica set...");
 
-  let client;
-
-  try {
-    // Connect to the first member
-    const uri = `mongodb://localhost:${BASE_PORT}/?directConnection=true`;
-    client = new MongoClient(uri);
-    await client.connect();
-
-    const admin = client.db("admin");
-
-    // Check if replica set is already initialized
-    try {
-      await admin.command({ replSetGetStatus: 1 });
-      console.log("Replica set already initialized. Skipping initialization.");
-      return;
-    } catch {
-      // Not initialized yet, continue
-    }
-
-    // Configure replica set
-    const config = {
-      _id: REPLICA_SET_NAME,
-      members: MEMBERS.map((member, index) => ({
-        _id: index,
-        host: `localhost:${member.port}`,
-        priority: member.priority || 1,
-      })),
-    };
-
-    console.log("Replica set configuration:", JSON.stringify(config, null, 2));
-
-    // Initialize replica set
-    const result = await admin.command({ replSetInitiate: config });
-
-    if (result.ok === 1) {
-      console.log("✓ Replica set initialized successfully");
-
-      // Wait for primary election
-      console.log("\nWaiting for primary election...");
-      await waitForPrimary(client);
-    } else {
-      throw new Error(`Failed to initialize replica set: ${JSON.stringify(result)}`);
-    }
-  } catch (error) {
-    console.error("Error initializing replica set:", error.message);
-    throw error;
-  } finally {
-    if (client) {
-      await client.close();
-    }
-  }
-}
-
-// Wait for primary to be elected
-async function waitForPrimary(client) {
-  const maxAttempts = 30;
-  let attempts = 0;
-
-  while (attempts < maxAttempts) {
-    try {
+  await withMember(
+    BASE_PORT,
+    async (client) => {
       const admin = client.db("admin");
-      const status = await admin.command({ replSetGetStatus: 1 });
-
-      const primary = status.members.find((m) => m.stateStr === "PRIMARY");
-
-      if (primary) {
-        console.log(`✓ Primary elected: ${primary.name}`);
+      try {
+        await admin.command({ replSetGetStatus: 1 });
+        console.log("Replica set already initialized. Skipping initialization.");
         return;
+      } catch (error) {
+        // 94 = NotYetInitialized; anything else is a real problem
+        if (error.code !== 94) throw error;
       }
 
-      process.stdout.write(".");
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      attempts++;
-    } catch {
-      process.stdout.write(".");
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      attempts++;
-    }
-  }
+      const config = {
+        _id: REPLICA_SET_NAME,
+        members: MEMBERS.map((member, index) => ({
+          _id: index,
+          host: `localhost:${member.port}`,
+          priority: member.priority,
+        })),
+      };
+      console.log("Replica set configuration:", JSON.stringify(config, null, 2));
+      await admin.command({ replSetInitiate: config });
+      console.log("✓ Replica set initialized");
+    },
+    5000
+  );
 
-  throw new Error("Primary election timeout");
+  console.log("\nWaiting for primary election...");
+  const primary = await waitForPrimary();
+  console.log(`✓ Primary elected: ${primary}`);
 }
 
-// Load sample data
 async function loadSampleData() {
   console.log("\nLoading sample data...");
-
-  let client;
+  const client = new MongoClient(replicaSetUri(), { serverSelectionTimeoutMS: 10000 });
 
   try {
-    // Connect with replica set connection string
-    const uri = `mongodb://localhost:${BASE_PORT},localhost:${MEMBERS[1].port},localhost:${MEMBERS[2].port}/?replicaSet=${REPLICA_SET_NAME}`;
-    client = new MongoClient(uri);
     await client.connect();
-
     const db = client.db("lab05_replication");
 
-    // Create sample collections
-    const collections = ["products", "orders", "customers"];
-
-    for (const collName of collections) {
-      const collection = db.collection(collName);
-
-      // Insert sample documents
-      const sampleDocs = generateSampleData(collName);
-
-      if (sampleDocs.length > 0) {
-        await collection.insertMany(sampleDocs);
-        console.log(`✓ Inserted ${sampleDocs.length} documents into ${collName}`);
-      }
+    for (const collName of ["products", "orders", "customers"]) {
+      const docs = generateSampleData(collName);
+      // Replace the documents so re-running the setup does not duplicate them
+      await db.collection(collName).deleteMany({});
+      await db.collection(collName).insertMany(docs, { writeConcern: { w: "majority" } });
+      console.log(`✓ Inserted ${docs.length} documents into ${collName}`);
     }
-
-    console.log("✓ Sample data loaded successfully");
-  } catch (error) {
-    console.error("Error loading sample data:", error.message);
-    // Not critical, continue
   } finally {
-    if (client) {
-      await client.close();
-    }
+    await client.close();
   }
 }
 
-// Generate sample data for testing
+// Sample data used by the tests and demos
 function generateSampleData(collection) {
   switch (collection) {
     case "products":
@@ -332,19 +327,13 @@ function generateSampleData(collection) {
   }
 }
 
-// Verify replica set status
 async function verifyReplicaSet() {
   console.log("\nVerifying replica set status...");
-
-  let client;
+  const client = new MongoClient(replicaSetUri(), { serverSelectionTimeoutMS: 10000 });
 
   try {
-    const uri = `mongodb://localhost:${BASE_PORT},localhost:${MEMBERS[1].port},localhost:${MEMBERS[2].port}/?replicaSet=${REPLICA_SET_NAME}`;
-    client = new MongoClient(uri);
     await client.connect();
-
-    const admin = client.db("admin");
-    const status = await admin.command({ replSetGetStatus: 1 });
+    const status = await client.db("admin").command({ replSetGetStatus: 1 });
 
     console.log("\nReplica Set Status:");
     console.log("===================");
@@ -356,109 +345,59 @@ async function verifyReplicaSet() {
       console.log(`  State: ${member.stateStr}`);
       console.log(`  Health: ${member.health === 1 ? "Healthy" : "Unhealthy"}`);
       if (member.stateStr === "PRIMARY") {
-        console.log(`  ⭐ This is the PRIMARY`);
+        console.log("  ⭐ This is the PRIMARY");
       }
     });
 
     console.log("\n✓ Replica set is operational!");
-  } catch (error) {
-    console.error("Error verifying replica set:", error.message);
-    throw error;
   } finally {
-    if (client) {
-      await client.close();
-    }
+    await client.close();
   }
 }
 
-// Create helper scripts
-async function createHelperScripts() {
-  console.log("\nCreating helper scripts...");
-
-  // Create connection script
-  const connectScript = `#!/bin/bash
-# Connect to replica set
-
-echo "Connecting to replica set..."
-mongosh "mongodb://localhost:27017,localhost:27018,localhost:27019/?replicaSet=${REPLICA_SET_NAME}"
-`;
-
-  await fs.writeFile(path.join(__dirname, "connect.sh"), connectScript);
-
-  // Create shutdown script
-  const shutdownScript = `#!/bin/bash
-# Shutdown replica set
-
-echo "Shutting down replica set..."
-mongosh --port 27017 --eval "db.adminCommand({shutdown: 1})" || true
-mongosh --port 27018 --eval "db.adminCommand({shutdown: 1})" || true
-mongosh --port 27019 --eval "db.adminCommand({shutdown: 1})" || true
-echo "Replica set shut down"
-`;
-
-  await fs.writeFile(path.join(__dirname, "shutdown.sh"), shutdownScript);
-
-  console.log("✓ Created helper scripts");
-}
-
-// Main setup function
 async function setup() {
   console.log("=".repeat(60));
   console.log("Lab 05 - Replica Set Setup");
   console.log("=".repeat(60));
 
-  try {
-    // Create necessary directories
-    await createDirectories();
+  const running = await checkPorts();
+  await startMembers(running);
+  await initializeReplicaSet();
+  await loadSampleData();
+  await verifyReplicaSet();
 
-    // Create configuration files
-    await createConfigFiles();
-
-    // Start MongoDB instances
-    await startMongoInstances();
-
-    // Initialize replica set
-    await initializeReplicaSet();
-
-    // Load sample data
-    await loadSampleData();
-
-    // Verify setup
-    await verifyReplicaSet();
-
-    // Create helper scripts
-    await createHelperScripts();
-
-    console.log("\n" + "=".repeat(60));
-    console.log("Setup Complete!");
-    console.log("=".repeat(60));
-    console.log("\nYou can now:");
-    console.log("1. Connect to primary: mongosh --port 27017");
-    console.log(
-      '2. Connect to replica set: mongosh "mongodb://localhost:27017,localhost:27018,localhost:27019/?replicaSet=' +
-        REPLICA_SET_NAME +
-        '"'
-    );
-    console.log("3. Run tests: node test_replication.js");
-    console.log("4. Shutdown: node shutdown_replica_set.js");
-  } catch (error) {
-    console.error("\n✗ Setup failed:", error.message);
-
-    // Cleanup on failure
-    console.log("\nCleaning up...");
-    for (const proc of processes) {
-      if (proc.process) {
-        proc.process.kill();
-      }
-    }
-
-    process.exit(1);
-  }
+  console.log("\n" + "=".repeat(60));
+  console.log("Setup Complete!");
+  console.log("=".repeat(60));
+  console.log("\nYou can now:");
+  console.log("1. Connect to one member: mongosh --port 27017");
+  console.log(`2. Connect to the replica set: mongosh "${replicaSetUri()}"`);
+  console.log("3. Run the tests: node test_replication.js");
+  console.log("4. Stop the replica set: node shutdown_replica_set.js");
 }
 
-// Run setup if called directly
 if (require.main === module) {
-  setup().catch(console.error);
+  setup().catch((error) => {
+    console.error(`\n✗ Setup failed: ${error.message}`);
+    process.exitCode = 1;
+  });
 }
 
-module.exports = { setup, REPLICA_SET_NAME, MEMBERS };
+module.exports = {
+  setup,
+  REPLICA_SET_NAME,
+  MEMBERS,
+  DATA_ROOT,
+  LOG_ROOT,
+  replicaSetUri,
+  directUri,
+  withMember,
+  probe,
+  waitForMongod,
+  startMongod,
+  shutdownMember,
+  waitForPrimary,
+  getConfig,
+  reconfigure,
+  sleep,
+};

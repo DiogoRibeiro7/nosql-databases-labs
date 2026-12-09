@@ -435,9 +435,15 @@ if (require.main === module) {
       .then(() => demo.testWritesDuringFailure())
       .then(() => demo.cleanup())
       .then(() => console.log("\n✓ Failure test complete"))
-      .catch(console.error);
+      .catch((error) => {
+        console.error(error);
+        process.exitCode = 1;
+      });
   } else {
-    main().catch(console.error);
+    main().catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    });
   }
 }
 
