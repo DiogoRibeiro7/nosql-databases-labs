@@ -52,7 +52,7 @@ The exact topics and depth may vary by edition of the course; see `syllabus.md` 
 ### First-Time Setup
 
 ```bash
-git clone https://github.com/diogoribeiro7/nosql-databases-labs.git
+git clone --depth 1 https://github.com/diogoribeiro7/nosql-databases-labs.git   # --depth 1 skips old history and datasets
 cd nosql-databases-labs
 corepack enable    # once per machine; activates the Yarn version pinned in package.json
 yarn install       # optional, needed for the Node.js scripts, lint and tests
@@ -216,7 +216,7 @@ Not sure what to tackle next? Follow the recommended sequences in [`docs/self_pa
 
 ## 5. Available Datasets
 
-See `data/README.md` for an overview of the 30+ JSON/NDJSON/BSON datasets bundled with the repo, including sample_airbnb, sample_mflix, sample_supplies, and more.  
+See `data/README.md` for an overview of the bundled JSON/NDJSON/BSON datasets: MongoDB's sample databases (sample_airbnb, sample_mflix, sample_supplies and more), `datasets/`, Sakila and the Colorado scooters. Datasets no lab used moved to the data platform, see [Moved datasets](data/README.md#moved-datasets).  
 Remember to run the data smoke tests (`yarn test:data`) any time you pull new changes so data integrity issues are caught early.
 
 ---

@@ -14,15 +14,11 @@ This document catalogs the datasets bundled with the repository. Each entry high
 2. [Lab-Specific Datasets](#lab-specific-datasets)
     - [Orders](#orders-dataset)
     - [Customers](#customers-dataset)
-    - [FoodExpress Restaurants](#foodexpress-restaurants)
-    - [FoodExpress Orders](#foodexpress-orders)
-3. [Supplemental City Snapshots](#supplemental-city-snapshots)
-4. [External Datasets](#external-datasets)
-5. [Data Types Reference](#data-types-reference)
-6. [Version Information](#version-information)
-7. [Usage Guidelines](#usage-guidelines)
-8. [Contributing](#contributing)
-9. [License](#license)
+3. [Data Types Reference](#data-types-reference)
+4. [Version Information](#version-information)
+5. [Usage Guidelines](#usage-guidelines)
+6. [Contributing](#contributing)
+7. [License](#license)
 
 ---
 
@@ -178,98 +174,8 @@ Large JSON array with Crunchbase-style documents.
 
 ---
 
-### FoodExpress Restaurants
-
-> Labs: Instructor demos and future CRUD extensions  - Source: [food_express/foodexpress_db.restaurants.json](food_express/foodexpress_db.restaurants.json)
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `_id` | ObjectId | BSON id |
-| `name` | String | Restaurant name |
-| `type` | String | Cuisine |
-| `rating` | Number | Typical MongoDB rating scale (0--"5) |
-| `open` | Boolean | Whether the restaurant currently accepts orders |
-| `address` | Object | `{ street, city, postalCode }` |
-| `menu` | Array\<Object> | `{ category, item, price }` menu entries |
-
-**Suggested indexes**
-
-- `db.restaurants.createIndex({ name: 1 })`
-- `db.restaurants.createIndex({ "address.city": 1, open: 1 })` --" helps availability searches.
-
----
-
-### FoodExpress Orders
-
-> Labs: Instructor demos and future CRUD extensions  - Source: [food_express/foodexpress_db.orders.json](food_express/foodexpress_db.orders.json)
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `_id` | ObjectId | BSON id |
-| `orderNumber` | String | Format `ORD-####` |
-| `restaurantId` | ObjectId | References a FoodExpress restaurant |
-| `items` | Array\<Object> | `{ name, qty, unitPrice }` |
-| `totalPrice` | Number | Calculated total |
-| `status` | String | `pending`, `preparing`, `delivered`, etc. |
-| `createdAt` | Object | ISO date wrapper |
-
-**Suggested indexes**
-
-- `db.orders.createIndex({ restaurantId: 1, createdAt: -1 })`
-- `db.orders.createIndex({ status: 1, createdAt: -1 })`
-
----
-
-## Supplemental City Snapshots
-
-> Labs: Data exploration exercises and download helper validation  - Sources: [airbnb_data/sample_lisbon_listings.json](airbnb_data/sample_lisbon_listings.json), [airbnb_data/sample_porto_listings.json](airbnb_data/sample_porto_listings.json)
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | Number | Listing id |
-| `name` | String | Listing title |
-| `neighbourhood` | String | District within the city |
-| `room_type` | String | `Entire home/apt`, `Private room`, etc. |
-| `accommodates`, `bedrooms`, `beds` | Number | Capacity information |
-| `minimum_nights` | Number | Booking policy |
-| `price` | String | Includes currency symbol (`-'45`, `-'80`) |
-| `number_of_reviews` | Number | Total reviews |
-| `review_scores_rating` | Number | 0--"5 style rating |
-| `availability_365` | Number | Available days in a year |
-| `latitude`, `longitude` | Number | Coordinates |
-| `host_id` | Number | Synthetic host reference |
-| `host_name` | String | Host display name |
-
-**Suggested indexes**
-
-- `db.listings.createIndex({ neighbourhood: 1, room_type: 1 })`
-- `db.listings.createIndex({ price: 1 })` after normalizing price to numeric values inside exercises.
-
----
-
-## External Datasets
-
-### Crunchbase Database
-
-> Labs: Advanced aggregation + replication demos  - Source: [crunchbase/crunchbase_database.bson](crunchbase/crunchbase_database.bson)
-
-Schema mirrors the --oeCompanies Dataset-- core entry above but retains the original Crunchbase document layout. Use the same indexes when loading the entire dump for benchmarking.
-
-### Enron Email Dataset
-
-> Labs: Text processing and graph exploration  - Source: [enron/enron_messages.bson](enron/enron_messages.bson)
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `message_id` | String | Unique identifier |
-| `date` | Object | `{ "$date": ... }` |
-| `from` | String | Sender |
-| `to` | Array\<String> | Recipients |
-| `subject` | String | Raw subject line |
-| `body` | String | Plain-text message |
-| `folder` | String | Source mailbox folder |
-
-**Suggested indexes:** `{ date: -1 }`, `{ "to": 1 }`, `{ folder: 1, date: -1 }`
+Datasets that no lab used (FoodExpress, the Airbnb city snapshots, Crunchbase, Enron and others)
+moved to the data platform in December 2026, see [Moved datasets](README.md#moved-datasets).
 
 ---
 

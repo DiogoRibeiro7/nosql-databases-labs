@@ -47,7 +47,7 @@ Tips:
 ## 3\. Git & Pull Request Workflow
 
 1. **Fork** the repository on GitHub (once per group).
-2. **Clone** your fork locally: `git clone https://github.com/<your-user>/nosql-databases-labs.git`.
+2. **Clone** your fork locally: `git clone --depth 1 https://github.com/<your-user>/nosql-databases-labs.git` (`--depth 1` skips the old history).
 3. **Create a branch** for the current deliverable: `git checkout -b group_05-lab01`.
 4. **Add your work** inside `group-work/group_05/<lab>/`.
 5. **Stage & commit** with a clear message:
