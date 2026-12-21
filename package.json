@@ -51,18 +51,18 @@
   "homepage": "https://github.com/DiogoRibeiro7/nosql-databases-labs#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "bson": "^7.3.3",
+    "bson": "^7.4.0",
     "c8": "^12.0.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.12.0",
     "markdownlint-cli": "^0.50.1",
-    "prettier": "^3.9.9"
+    "prettier": "^3.10.3"
   },
   "dependencies": {
     "colors": "^1.4.0",
     "dotenv": "^17.2.3",
-    "mongodb": "^7.8.0"
+    "mongodb": "^7.10.1"
   },
   "packageManager": "yarn@4.12.0"
 }
